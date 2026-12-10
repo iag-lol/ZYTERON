@@ -17,7 +17,7 @@ export const RIFAS_QUOTE_ANCHOR = "#cotizar";
 
 /** Fecha real de la última revisión del contenido de la sección (se cambia al editar textos o precios). */
 export const RIFAS_LAST_UPDATED = "2026-12-09";
-export const RIFAS_LAST_UPDATED_LABEL = "9 de diciembre de 2026";
+export const RIFAS_LAST_UPDATED_LABEL = "09-12-2026";
 
 export type RaffleTierId = "rifa-inicial" | "rifa-profesional" | "rifa-empresarial";
 

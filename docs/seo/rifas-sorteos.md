@@ -1,6 +1,6 @@
 # Rifas, sorteos y stickers digitales — estrategia SEO y estado de implementación
 
-Actualizado: 9 de diciembre de 2026. Rama `codex/rifas-sorteos-20261209` (basada en `codex/rediseno-visual-20261110`, el diseño publicado).
+Actualizado: 09-12-2026. Rama `codex/rifas-sorteos-20261209` (basada en `codex/rediseno-visual-20261110`, el diseño publicado).
 
 > **Alerta legal previa a cualquier publicación comercial.** Las fuentes oficiales consultadas indican que las rifas y sorteos con autorización se tramitan ante la Subsecretaría del Interior ([ChileAtiende, ficha 3760](https://www.chileatiende.gob.cl/fichas/3760)) y que ese marco está pensado para fines benéficos. Un análisis jurídico citado en los resultados sostiene que la normativa no contempla la venta online. No se pudo confirmar en esta revisión el alcance vigente para campañas online. **Antes de publicar y de captar clientes con esta oferta, un abogado debe validar el modelo comercial** (venta de «stickers digitales» asociados a un sorteo de premios). El contenido evita presentar los stickers como un mecanismo para eludir restricciones y condiciona toda campaña real a su validación jurídica.
 
@@ -124,7 +124,7 @@ Pasarela de pagos (comisiones del proveedor), dominios del cliente, mensajes de 
 
 ## 10. Resultados de calidad (laboratorio, build de producción local)
 
-Lighthouse 12 contra `next start` local, 9 de diciembre de 2026. Son **métricas de laboratorio** (móvil con throttling simulado 4G/CPU 4x); no equivalen a datos reales de usuarios (CrUX).
+Lighthouse 12 contra `next start` local, 09-12-2026. Son **métricas de laboratorio** (móvil con throttling simulado 4G/CPU 4x); no equivalen a datos reales de usuarios (CrUX).
 
 | Página | Perf. móvil | Perf. escritorio | Accesibilidad | Buenas prácticas | SEO | LCP móvil | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
