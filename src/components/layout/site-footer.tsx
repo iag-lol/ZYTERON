@@ -17,6 +17,7 @@ const footerColumns = [
       { label: "Páginas web para pymes", href: "/paginas-web-para-pymes" },
       { label: "Desarrollo web", href: "/desarrollo-web" },
       { label: "Tiendas online", href: "/tiendas-online" },
+      { label: "Rifas y sorteos", href: "/desarrollo-web-rifas-sorteos" },
       { label: "Landing pages", href: "/servicios/landing-pages-para-empresas" },
       { label: "Calculadora de precio", href: "/calculadora-precio-pagina-web" },
       { label: "Cotizar y comprar online", href: "/cotizador/manual" },

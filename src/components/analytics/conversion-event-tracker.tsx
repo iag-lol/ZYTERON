@@ -63,7 +63,7 @@ export function ConversionEventTracker() {
           project_id: target.dataset.projectId,
           solution_family: solutionFamilyFor(target.pathname),
         });
-      if (cta) trackAnalyticsEvent(cta.eventName, cta.params);
+      if (cta && !target.dataset.analyticsEvent) trackAnalyticsEvent(cta.eventName, cta.params);
     }
 
     document.addEventListener("click", handleDocumentClick, { capture: true });

@@ -68,6 +68,9 @@ const ROUTE_LABELS: Record<string, string> = {
   "soporte-ti": "Soporte TI",
   "tiendas-online": "Tiendas online",
   automatizacion: "Automatización",
+  "desarrollo-web-rifas-sorteos": "Desarrollo web para rifas y sorteos",
+  demo: "Demostraciones",
+  "rifas-sorteos": "Rifas y sorteos",
 };
 
 function normalizePath(path: string) {

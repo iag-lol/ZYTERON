@@ -52,7 +52,7 @@ export function solutionFamilyFor(value: string): SolutionFamily {
     )
   )
     return "software";
-  if (/tienda|ecommerce|catalogo|comercio-digital|catalogos-digitales/.test(text))
+  if (/tienda|ecommerce|catalogo|comercio-digital|catalogos-digitales|rifas|sorteos|stickers/.test(text))
     return "comercio_digital";
   if (/soporte|mantencion/.test(text)) return "soporte";
   if (/web|presentacion|landing|pyme|fenice|seo/.test(text)) return "sitios_web";
@@ -98,6 +98,8 @@ const aliases: Record<string, (typeof PROJECT_TYPES)[number]> = {
   "apoyo-empresarial": "Apoyo empresarial y administrativo",
   "asistentes-ia-para-webs": "Automatización o integración",
   "desarrollo-apps-moviles": "Aplicación móvil Android o iOS",
+  "desarrollo-web-rifas-sorteos": "Ecommerce con carrito y pagos",
+  "plataforma-sorteos": "Ecommerce con carrito y pagos",
 };
 
 export function serviceLineFor(value: string): ServiceLine {

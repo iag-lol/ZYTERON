@@ -70,6 +70,16 @@ export default function CotizadorPage() {
               Configurar y guardar mi cotización
             </Link>
           </div>
+          <div className="manual-custom">
+            <h2>¿Tu proyecto es una plataforma de rifas o sorteos?</h2>
+            <p>
+              Cotiza una plataforma de stickers digitales con números únicos, panel propio y sorteos
+              verificables para campañas autorizadas.
+            </p>
+            <Link href="/desarrollo-web-rifas-sorteos#cotizar" className="design-button">
+              Cotizar rifas y sorteos
+            </Link>
+          </div>
           <div id="solicitud" className="scroll-mt-28 space-y-5">
             <div className="max-w-3xl space-y-2">
               <h2 className="text-2xl font-extrabold text-slate-900">

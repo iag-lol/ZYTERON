@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
+import { RIFAS_SUBPAGES } from "@/content/rifas-sorteos";
 import { systemPages } from "@/content/system-pages";
 import { verticalPages } from "@/content/vertical-pages";
 import { businessServicePages } from "@/content/business-service-pages";
@@ -36,6 +37,8 @@ const siteSections = [
       ["Páginas web para empresas", "/paginas-web-para-empresas"],
       ["Páginas web para pymes", "/paginas-web-para-pymes"],
       ["Tiendas online", "/tiendas-online"],
+      ["Desarrollo web para rifas, sorteos y stickers digitales", "/desarrollo-web-rifas-sorteos"],
+      ...RIFAS_SUBPAGES.map(({ breadcrumbLabel, path }) => [`Rifas y sorteos: ${breadcrumbLabel.toLowerCase()}`, path] as const),
       ["Catálogos digitales", "/catalogos-digitales"],
       ["Landing pages para empresas", "/servicios/landing-pages-para-empresas"],
       ["Calculadora de precio web", "/calculadora-precio-pagina-web"],

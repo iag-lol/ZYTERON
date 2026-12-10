@@ -6,6 +6,8 @@ import { verticalPages } from "@/content/vertical-pages";
 import { systemPages } from "@/content/system-pages";
 import { getPublishedBlogPosts, getPublishedCaseStudies } from "@/lib/admin/blog-cases-repository";
 import { getPublishedScholarshipWinnerRoutes } from "@/lib/becas/public-winners";
+import { RIFAS_LAST_UPDATED, RIFAS_PATH } from "@/config/rifas-sorteos";
+import { RIFAS_SUBPAGES } from "@/content/rifas-sorteos";
 import { buildAbsoluteUrl, isLikelySocialImagePath } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
@@ -66,6 +68,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map(({ path, priority, changeFrequency }) => ({
     url: `${base}${path}`,
     changeFrequency,
+    priority,
+  }));
+
+  // Rifas y sorteos: pilar + subpáginas con intención propia. La demostración
+  // (/demo/rifas-sorteos) es noindex y por eso no se lista.
+  const rifasRoutes = [
+    { path: RIFAS_PATH, priority: 0.9 },
+    ...RIFAS_SUBPAGES.map((page) => ({ path: page.path, priority: 0.7 })),
+  ].map(({ path, priority }) => ({
+    url: `${base}${path}`,
+    lastModified: new Date(RIFAS_LAST_UPDATED),
+    changeFrequency: "monthly" as const,
     priority,
   }));
 
@@ -161,6 +175,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...seoServiceRoutes,
+    ...rifasRoutes,
     ...priorityServiceRoutes,
     ...verticalRoutes,
     ...systemRoutes,

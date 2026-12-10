@@ -133,6 +133,18 @@ export default function DemosPage() {
         </Container>
       </section>
 
+      <section className="bg-white pt-16">
+        <Container>
+          <p className="text-center text-sm text-slate-600">
+            ¿Buscas una plataforma de rifas o sorteos? Recorre la{" "}
+            <Link href="/demo/rifas-sorteos" className="font-semibold text-blue-700 hover:text-blue-800">
+              demostración interactiva de rifas, sorteos y stickers digitales
+            </Link>{" "}
+            (datos ficticios).
+          </p>
+        </Container>
+      </section>
+
       <section className="bg-white py-16">
         <Container className="section-blue rounded-2xl p-8 text-center text-white">
           <h2 className="text-2xl font-extrabold sm:text-3xl">

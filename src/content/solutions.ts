@@ -86,6 +86,10 @@ const solutionFamilyCatalog = [
         text: "Carrito, proceso de compra y medios de pago compatibles. Gestión de pedidos, stock y condiciones de entrega según el alcance acordado.",
       },
       {
+        title: "Plataformas de campañas y sorteos",
+        text: "Tiendas de stickers digitales con números únicos, panel propio y sorteos con registro verificable, para campañas autorizadas. Zyteron es solo el proveedor tecnológico.",
+      },
+      {
         title: "Comercio conectado",
         text: "Integración de catálogo o tienda con inventario, pedidos y herramientas de gestión. Se revisan la fuente de los datos, la sincronización y los costos de terceros.",
       },
@@ -95,6 +99,7 @@ const solutionFamilyCatalog = [
     links: [
       { label: "Catálogos digitales", href: "/catalogos-digitales" },
       { label: "Tiendas online con pagos", href: "/tiendas-online" },
+      { label: "Rifas, sorteos y stickers digitales", href: "/desarrollo-web-rifas-sorteos" },
       { label: "Comparar planes", href: "/planes#bloque-ecommerce" },
     ],
   },

@@ -658,6 +658,11 @@ export const seoServicePages: SeoServicePage[] = [
         description: "Presentación y consultas o pedidos por WhatsApp.",
       },
       {
+        label: "Rifas, sorteos y stickers digitales",
+        href: "/desarrollo-web-rifas-sorteos",
+        description: "Tienda de stickers con números únicos y panel propio para campañas autorizadas.",
+      },
+      {
         label: "Páginas web para pymes",
         href: "/paginas-web-para-pymes",
         description: "Presencia digital profesional antes de escalar a ecommerce.",

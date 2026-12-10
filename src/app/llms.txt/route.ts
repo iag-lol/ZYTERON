@@ -1,5 +1,12 @@
 import { siteConfig } from "@/config/site";
 import {
+  COMMISSION_NOTE,
+  PRICE_NOTE,
+  RAFFLE_TIERS,
+  ROLE_NOTE,
+  formatRaffleClp,
+} from "@/config/rifas-sorteos";
+import {
   PLANS,
   PLAN_CATALOG,
   ADDONS,
@@ -29,6 +36,8 @@ const CANONICAL_PAGES: Array<{ path: string; description: string }> = [
   { path: "/paginas-web-santiago", description: "Páginas web en Santiago y Región Metropolitana." },
   { path: "/desarrollo-web-santiago", description: "Desarrollo web a medida en Santiago: integraciones, migraciones, plataformas y optimización de rendimiento." },
   { path: "/tiendas-online", description: "Tiendas online y ecommerce con carrito, pagos y conexión a WhatsApp." },
+  { path: "/desarrollo-web-rifas-sorteos", description: "Desarrollo de páginas web para rifas, sorteos y venta de stickers digitales: números únicos, carrito, panel propio y 0% de comisión Zyteron sobre las ventas. Zyteron es proveedor tecnológico; no organiza sorteos." },
+  { path: "/desarrollo-web-rifas-sorteos/precios", description: "Precios y composición de costos (desarrollo y mensualidad) de plataformas de rifas y sorteos." },
   { path: "/sistemas-web", description: "Sistemas web a medida: paneles administrativos, portales y plataformas internas." },
   { path: "/automatizacion", description: "Automatización de procesos comerciales y operativos." },
   { path: "/soporte-ti", description: "Soporte TI y mantenimiento tecnológico para empresas." },
@@ -51,6 +60,11 @@ function buildLlmsMarkdown(): string {
 
   const plansSection = PLANS.map(
     (plan) => `- ${plan.name}: ${plan.price}${plan.note ? ` (${plan.note})` : ""}`,
+  ).join("\n");
+
+  const rafflesSection = RAFFLE_TIERS.map(
+    (tier) =>
+      `- ${tier.name}: desarrollo desde ${formatRaffleClp(tier.developmentFrom)} + IVA; mensualidad desde ${formatRaffleClp(tier.monthlyFrom)} + IVA (infraestructura desde ${formatRaffleClp(tier.infrastructureFrom)} + soporte desde ${formatRaffleClp(tier.supportFrom)}).`,
   ).join("\n");
 
   const addonsSection = ADDONS.map(
@@ -87,6 +101,15 @@ ${pagesSection}
 ${plansSection}
 
 Nota: ${PRICING_NOTE}
+
+## Plataformas para rifas, sorteos y stickers digitales (CLP, no incluyen IVA)
+
+${rafflesSection}
+
+${PRICE_NOTE}
+${COMMISSION_NOTE}
+${ROLE_NOTE}
+Detalle: ${abs("/desarrollo-web-rifas-sorteos")}
 
 ## Servicios de inteligencia artificial
 

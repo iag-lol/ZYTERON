@@ -88,6 +88,15 @@ export function SiteHeader() {
                   </Link>
                 ))}
                 <Link
+                  href="/desarrollo-web-rifas-sorteos"
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
+                >
+                  Rifas, sorteos y stickers
+                  <ArrowUpRight size={14} />
+                </Link>
+                <Link
                   href="/servicios"
                   onClick={(event) => {
                     event.currentTarget.closest("details")?.removeAttribute("open");
@@ -153,6 +162,9 @@ export function SiteHeader() {
                   {family.shortName}
                 </Link>
               ))}
+              <Link href="/desarrollo-web-rifas-sorteos" onClick={() => setOpen(false)}>
+                Rifas, sorteos y stickers
+              </Link>
             </div>
             {[
               ...navigation,

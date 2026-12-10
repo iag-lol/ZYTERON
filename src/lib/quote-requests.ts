@@ -31,6 +31,7 @@ export type ProjectTypeValue =
   | "sistema-web"
   | "automatizacion"
   | "soporte-ti"
+  | "plataforma-sorteos"
   | "no-seguro";
 
 export type BinaryChoice = "si" | "no" | "no-se";
@@ -130,6 +131,7 @@ export const PROJECT_TYPE_LABELS: Record<ProjectTypeValue, string> = {
   "sistema-web": "Sistema empresarial",
   automatizacion: "Automatización",
   "soporte-ti": "Soporte TI",
+  "plataforma-sorteos": "Plataforma de rifas, sorteos y stickers digitales",
   "no-seguro": "No estoy seguro",
 };
 
@@ -208,6 +210,7 @@ export const quoteRequestSchema = z.object({
     "sistema-web",
     "automatizacion",
     "soporte-ti",
+    "plataforma-sorteos",
     "no-seguro",
   ]),
   businessName: z.string().trim().min(2).max(140),
