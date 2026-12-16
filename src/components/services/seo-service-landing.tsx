@@ -445,13 +445,15 @@ function formatClp(value: number) {
 
 export async function SeoServiceLanding({ page }: Props) {
   const deepContent = deepContentBySlug[page.slug];
-  const hasWebEstimate = [
-    "desarrollo-web",
-    "paginas-web-para-pymes",
-    "paginas-web-para-empresas",
-    "tiendas-online",
-    "catalogos-digitales",
-  ].includes(page.slug);
+  const plans:Record<string,string>={
+    "desarrollo-web":"web-basica",
+    "paginas-web-para-pymes":"pyme",
+    "paginas-web-para-empresas":"empresa",
+    "tiendas-online":"ecommerce",
+    "catalogos-digitales":"catalogo",
+    "sistemas-web":"sistema",
+  };
+  const estimatePlan=plans[page.slug];
   const serviceLabel = deepContent?.serviceLabel ?? page.navLabel.toLowerCase();
   // Evidencia comercial: casos publicados en Supabase (admin /casos). Si la
   // consulta falla o aún no hay casos, la sección muestra un fallback a /demos.
@@ -550,8 +552,8 @@ export async function SeoServiceLanding({ page }: Props) {
                   variant="outline"
                   className="border-slate-300 text-slate-800 hover:bg-slate-50"
                 >
-                  <Link href={hasWebEstimate ? "/calculadora-precio-pagina-web" : "/planes"}>
-                    {hasWebEstimate ? "Calcular precio sin registro" : "Ver planes"}
+                  <Link href={estimatePlan ? "/calculadora-precio-pagina-web?plan="+estimatePlan+"#calculadora" : "/planes"}>
+                    {estimatePlan ? "Calcular precio sin registro" : "Ver planes"}
                   </Link>
                 </Button>
                 <Button

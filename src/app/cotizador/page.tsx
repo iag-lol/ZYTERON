@@ -1,3 +1,6 @@
+import { CalculatorRequest } from "@/components/forms/calculator-request";
+import { decodeSelection } from "@/lib/commercial/calculator";
+import { siteConfig } from "@/config/site";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/container";
@@ -15,7 +18,14 @@ export const metadata: Metadata = createPageMetadata({
   path: "/cotizador",
 });
 
-export default function CotizadorPage() {
+export default async function CotizadorPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { config } = await searchParams;
+  if (typeof config === "string" && decodeSelection(config))
+    return <CalculatorRequest config={config} key={config} />;
   return (
     <main className="bg-white">
       <JsonLd
@@ -32,8 +42,16 @@ export default function CotizadorPage() {
         })}
       />
 
-      <section className="bg-hero-pattern relative overflow-hidden border-b border-slate-200 py-20">
+      <section className="bg-hero-pattern commercial-intro relative overflow-hidden border-b border-slate-200 py-8 sm:py-12">
         <Container className="space-y-5 text-center">
+          {config !== undefined && (
+            <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">
+              No pudimos recuperar esa selección.{" "}
+              <Link className="underline" href="/calculadora-precio-pagina-web#calculadora">
+                Volver a calcular
+              </Link>
+            </p>
+          )}
           <div className="badge-blue mx-auto w-fit">
             <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
             Cotización web y proyectos a medida
@@ -48,17 +66,41 @@ export default function CotizadorPage() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
-              <Link href="/calculadora-precio-pagina-web">Calcular precio sin dejar mis datos</Link>
+              <Link href="/calculadora-precio-pagina-web">Calcular mi precio</Link>
             </Button>
             <Button asChild variant="outline" className="font-semibold">
-              <Link href="#solicitud">Solicitar propuesta personalizada</Link>
+              <Link href="#solicitud">Cotización a medida</Link>
             </Button>
+            <a
+              href={
+                siteConfig.social.whatsapp +
+                "?text=" +
+                encodeURIComponent("Hola Zyteron, necesito orientación para cotizar mi proyecto.")
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white"
+            >
+              Hablar por WhatsApp
+            </a>
           </div>
         </Container>
       </section>
 
-      <section className="py-12">
+      <section className="py-7">
         <Container className="space-y-8">
+          <div id="solicitud" className="scroll-mt-28 space-y-5">
+            <div className="max-w-3xl space-y-2">
+              <h2 className="text-2xl font-extrabold text-slate-900">
+                Solicita una propuesta para tu proyecto
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Para una web con requisitos propios, software, automatización o soporte, completa el
+                formulario con tu necesidad. El presupuesto final se define según el alcance.
+              </p>
+            </div>
+            <CommercialQuoteBuilder />
+          </div>
           <div className="manual-custom">
             <h2>¿Prefieres configurar un paquete web?</h2>
             <p>
@@ -79,18 +121,6 @@ export default function CotizadorPage() {
             <Link href="/desarrollo-web-rifas-sorteos#cotizar" className="design-button">
               Cotizar rifas y sorteos
             </Link>
-          </div>
-          <div id="solicitud" className="scroll-mt-28 space-y-5">
-            <div className="max-w-3xl space-y-2">
-              <h2 className="text-2xl font-extrabold text-slate-900">
-                Solicita una propuesta para tu proyecto
-              </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Para una web con requisitos propios, software, automatización o soporte, completa el
-                formulario con tu necesidad. El presupuesto final se define según el alcance.
-              </p>
-            </div>
-            <CommercialQuoteBuilder />
           </div>
         </Container>
       </section>

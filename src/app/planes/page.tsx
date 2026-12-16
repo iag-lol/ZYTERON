@@ -1,3 +1,4 @@
+import { planRequestHref } from "@/lib/commercial/calculator";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -69,7 +70,7 @@ function planCtaHref(plan: Plan) {
   if (plan.requiresDiscovery) {
     return `/contacto?servicio=sistemas-web&plan=${plan.id}&origen=planes`;
   }
-  return `/contacto?tipo=${plan.id}&plan=${plan.id}&origen=planes`;
+  return planRequestHref(plan.id) ?? `/contacto?tipo=${plan.id}&plan=${plan.id}&origen=planes`;
 }
 
 /** El único adicional de precio cerrado se muestra sin la palabra Desde. */
@@ -557,7 +558,7 @@ export default function PlanesPage() {
 
           <div className="flex flex-wrap justify-center gap-3">
             <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
-              <Link href="/cotizador/manual?origen=planes">Cotizar mi página web</Link>
+              <Link href="/calculadora-precio-pagina-web#calculadora">Cotizar mi página web</Link>
             </Button>
             <Button
               asChild

@@ -86,7 +86,7 @@ export default function ContactoPage() {
           ],
         })}
       />
-      <section className="bg-hero-pattern relative overflow-hidden border-b border-slate-200 py-20">
+      <section className="bg-hero-pattern commercial-intro relative overflow-hidden border-b border-slate-200 py-6 sm:py-10">
         <Container className="space-y-5 text-center">
           <div className="badge-blue mx-auto w-fit">
             <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
@@ -96,14 +96,30 @@ export default function ContactoPage() {
             Cuéntanos qué necesita tu empresa
           </h1>
           <p className="mx-auto max-w-3xl text-base text-slate-600 sm:text-lg">
-            Cuéntanos qué necesita tu empresa. Revisaremos alcance, prioridades y requerimientos
-            para entregarte una orientación clara y una propuesta profesional según el tipo de
-            proyecto.
+            Solicita una propuesta sin compromiso. Puedes escribirnos directamente o dejar tu
+            consulta aquí.
           </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <a
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white"
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              WhatsApp
+            </a>
+            <a
+              href="#formulario"
+              className="rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white"
+            >
+              Pedir propuesta
+            </a>
+          </div>
         </Container>
       </section>
 
-      <section className="section-alt py-16">
+      <section className="section-alt py-6 sm:py-10">
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div className="space-y-7">
             <div className="space-y-2">
@@ -167,7 +183,9 @@ export default function ContactoPage() {
             </div>
           </div>
 
-          <ContactLeadForm />
+          <div id="formulario" className="order-first min-w-0 scroll-mt-24 lg:order-last">
+            <ContactLeadForm />
+          </div>
         </Container>
       </section>
     </main>

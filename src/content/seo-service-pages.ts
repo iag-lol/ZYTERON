@@ -115,9 +115,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "catalogos-digitales",
     path: "/catalogos-digitales",
     navLabel: "Catálogos digitales",
-    metaTitle: "Catálogos Digitales para Empresas en Chile | Zyteron",
+    metaTitle: "Catálogo digital con pedidos por WhatsApp en Chile | Zyteron",
     metaDescription:
-      "Catálogos de productos con categorías, fichas y buscador. Presentación, consultas o pedidos por WhatsApp, con administración e integraciones según alcance.",
+      `Publica tus productos y recibe pedidos por WhatsApp desde ${clp(PLAN_PRICE_AMOUNTS.catalogo)} + IVA. Calcula el precio de tu catálogo y solicita una propuesta.`,
     primaryKeyword: "catálogos digitales para empresas",
     secondaryKeywords: [
       "catálogo de productos",
@@ -232,8 +232,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "desarrollo-web",
     path: "/desarrollo-web",
     navLabel: "Desarrollo web",
-    metaTitle: "Desarrollo Web a Medida en Chile | Zyteron",
-    metaDescription: `Páginas web desde ${clp(PLAN_PRICE_AMOUNTS["web-basica"])} + IVA: diseño responsive, WhatsApp y SEO base. Compara alcances, calcula tu precio y cotiza con Zyteron en Chile.`,
+    metaTitle: "Desarrollo de páginas web en Chile | Planes y precios | Zyteron",
+    metaDescription:
+      `Web de una página desde ${clp(PLAN_PRICE_AMOUNTS["web-basica"])} + IVA. Compara sitios para pymes y empresas, agrega funciones y solicita una cotización sin registro.`,
     primaryKeyword: "desarrollo web en Chile",
     secondaryKeywords: [
       "páginas web profesionales",
@@ -341,9 +342,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "paginas-web-para-pymes",
     path: "/paginas-web-para-pymes",
     navLabel: "Páginas web para pymes",
-    metaTitle: "Páginas Web para Pymes en Chile | Zyteron",
+    metaTitle: "Páginas web para pymes en Chile | Precios y planes | Zyteron",
     metaDescription:
-      "Creamos páginas web para pymes en Chile: rápidas, responsivas y orientadas a generar consultas por Google, WhatsApp y formulario. Revisa planes y cotiza.",
+      `Presenta tus servicios y recibe consultas por WhatsApp. Plan Pyme desde ${clp(PLAN_PRICE_AMOUNTS.pyme)} + IVA. Calcula el precio con los adicionales que necesitas.`,
     primaryKeyword: "páginas web para pymes en Chile",
     secondaryKeywords: [
       "página web para pyme",
@@ -444,9 +445,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "paginas-web-para-empresas",
     path: "/paginas-web-para-empresas",
     navLabel: "Páginas web para empresas",
-    metaTitle: "Páginas Web para Empresas en Chile | Zyteron",
+    metaTitle: "Páginas web para empresas en Chile | Plan Empresa | Zyteron",
     metaDescription:
-      "Creamos páginas web para empresas en Chile con diseño corporativo, contenido comercial, SEO técnico y rutas claras para captar consultas y cotizaciones.",
+      `Sitios corporativos con servicios, proyectos y formularios de cotización. Plan Empresa desde ${clp(PLAN_PRICE_AMOUNTS.empresa)} + IVA. Revisa el alcance y pide tu propuesta.`,
     primaryKeyword: "páginas web para empresas en Chile",
     secondaryKeywords: [
       "diseño web para empresas Chile",
@@ -569,9 +570,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "tiendas-online",
     path: "/tiendas-online",
     navLabel: "Tiendas online",
-    metaTitle: "Tiendas Online en Chile para Empresas | Zyteron",
+    metaTitle: "Crear una tienda online en Chile | Precios y pagos | Zyteron",
     metaDescription:
-      "Desarrollo de tiendas online en Chile para pymes y empresas: catálogo, pagos con Webpay, Flow o Mercado Pago, WhatsApp y base SEO lista para crecer. Cotiza sin compromiso.",
+      `Tienda online desde ${clp(PLAN_PRICE_AMOUNTS.ecommerce)} + IVA. Cotiza catálogo, carrito y pagos en línea. Calcula tu inversión y revisa qué costos se pagan por separado.`,
     primaryKeyword: "tiendas online para pymes",
     secondaryKeywords: [
       "ecommerce Chile",
@@ -684,9 +685,9 @@ export const seoServicePages: SeoServicePage[] = [
     slug: "sistemas-web",
     path: "/sistemas-web",
     navLabel: "Sistemas web",
-    metaTitle: "Sistemas Web para Empresas en Chile | Zyteron",
+    metaTitle: "Desarrollo de sistemas web a medida en Chile | Zyteron",
     metaDescription:
-      "Desarrollo de sistemas web a medida en Santiago y todo Chile: paneles administrativos, reportes, permisos y automatización para ordenar tu operación. Conoce nuestra metodología.",
+      `Centraliza usuarios, tareas y documentos en un sistema a medida desde ${clp(PLAN_PRICE_AMOUNTS.sistema)} + IVA. Estima los módulos y solicita una evaluación del proyecto.`,
     primaryKeyword: "sistemas web a medida",
     secondaryKeywords: [
       "software a medida en Chile",

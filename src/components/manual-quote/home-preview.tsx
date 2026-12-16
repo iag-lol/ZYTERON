@@ -1,4 +1,5 @@
 "use client";
+import { planRequestHref } from "@/lib/commercial/calculator";
 import Link from "next/link";
 import { useState } from "react";
 import { Check, Clock3, ArrowRight } from "lucide-react";
@@ -66,8 +67,14 @@ export function HomeQuotePreview() {
             <Clock3 size={16} />
             {selected.days.join("–")} días hábiles de desarrollo base*
           </p>
-          <Link className="design-button" href={`/cotizador/manual?plan=${id}`}>
-            Configurar mi proyecto <ArrowRight size={18} />
+          <Link
+            className="design-button"
+            href={planRequestHref(id) ?? `/cotizador/manual?plan=${id}`}
+          >
+            Pedir propuesta de este plan <ArrowRight size={18} />
+          </Link>
+          <Link className="text-link" href={`/cotizador/manual?plan=${id}`}>
+            Configurar un paquete con adicionales <ArrowRight size={18} />
           </Link>
           <small>
             *Desde pago, contenidos y accesos completos. Los adicionales amplían el plazo.

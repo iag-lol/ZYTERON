@@ -147,3 +147,33 @@ test("entrada inválida, cuerpo excesivo y honeypot no confirman registros", asy
  assert.equal((await filtered.json()).leadId, undefined); assert.equal(await count("lead"), before);
 });
 test.after(() => db.close());
+
+test("calculadora: guarda el valor del catálogo con IVA y deriva una sola vez al CRM", async () => {
+ const { PLAN_PRICE_AMOUNTS } = await import("../src/config/pricing.ts");
+ const payload = {
+   clientSubmissionId: "a1000000-0000-4000-a000-000000000089",
+   contactName: quoteData.contactName, contactEmail: quoteData.contactEmail,
+   contactWhatsapp: quoteData.contactWhatsapp, calculator: "v1~pyme~0~0~none~",
+   subtotal: 1, grandTotal: 1, budgetRange: "mas-5000000",
+ };
+ const notices = inbox.length, registrations = crmCalls, quotes = await count("quote"), leads = await count("lead");
+ const receipts = await Promise.all([1, 2].map(async () => {
+   const response = await quote(request("api/cotizaciones", payload));
+   assert.equal(response.status, 200);
+   return response.json();
+ }));
+ assert.deepEqual(receipts[0], receipts[1]);
+ assert.ok(receipts[0].leadId && receipts[0].quoteId && receipts[0].reference);
+ assert.equal(await count("quote"), quotes+1);
+ assert.equal(await count("lead"), leads+1);
+ assert.equal(inbox.length, notices+1);
+ assert.equal(crmCalls, registrations+1);
+ const saved = (await db.query("SELECT body FROM records WHERE kind='quote' AND id=$1", [receipts[0].quoteId])).rows[0].body;
+ assert.equal(saved.subtotal, PLAN_PRICE_AMOUNTS.pyme);
+ assert.equal(saved.total, saved.subtotal + Math.round(saved.subtotal*0.19));
+ assert.match(saved.message, /calculator_plan/);
+ assert.equal(inbox.at(-1).total, saved.total);
+ assert.equal((await quote(request("api/cotizaciones", {...payload,calculator:"v1~pyme~0~0~none~999"}))).status,400);
+ assert.equal(inbox.length, notices+1);
+ assert.equal(crmCalls, registrations+1);
+});

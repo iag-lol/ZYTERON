@@ -1,5 +1,6 @@
 "use client";
 
+import { siteConfig } from "@/config/site";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -310,29 +311,6 @@ export function ContactLeadForm() {
 
           <div className="space-y-1.5">
             <Label
-              htmlFor="company"
-              className="text-xs font-bold tracking-wide text-slate-500 uppercase"
-            >
-              Empresa (opcional)
-            </Label>
-            <Input
-              id="company"
-              autoComplete="organization"
-              placeholder="Nombre de tu empresa"
-              className="border-slate-200 bg-slate-50 focus:border-blue-400 focus:bg-white"
-              aria-invalid={Boolean(errors.company)}
-              aria-describedby={errors.company ? "company-error" : undefined}
-              {...register("company")}
-            />
-            {errors.company ? (
-              <p id="company-error" role="alert" className="text-xs text-rose-600">
-                {errors.company.message}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label
               htmlFor="email"
               className="text-xs font-bold tracking-wide text-slate-500 uppercase"
             >
@@ -407,30 +385,58 @@ export function ContactLeadForm() {
               </p>
             ) : null}
           </div>
-
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="budget"
-              className="text-xs font-bold tracking-wide text-slate-500 uppercase"
-            >
-              Presupuesto estimado (opcional)
-            </Label>
-            <Input
-              id="budget"
-              placeholder="Si ya tienes un presupuesto, indícalo"
-              className="border-slate-200 bg-slate-50 focus:border-blue-400 focus:bg-white"
-              aria-invalid={Boolean(errors.budget)}
-              aria-describedby={errors.budget ? "budget-error" : undefined}
-              {...register("budget")}
-            />
-            {errors.budget ? (
-              <p id="budget-error" role="alert" className="text-xs text-rose-600">
-                {errors.budget.message}
-              </p>
-            ) : null}
-          </div>
         </div>
 
+        <details open={errors.company || errors.budget ? true : undefined}>
+          <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+            Empresa y presupuesto (opcional)
+          </summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="company"
+                className="text-xs font-bold tracking-wide text-slate-500 uppercase"
+              >
+                Empresa (opcional)
+              </Label>
+              <Input
+                id="company"
+                autoComplete="organization"
+                placeholder="Nombre de tu empresa"
+                className="border-slate-200 bg-slate-50 focus:border-blue-400 focus:bg-white"
+                aria-invalid={Boolean(errors.company)}
+                aria-describedby={errors.company ? "company-error" : undefined}
+                {...register("company")}
+              />
+              {errors.company ? (
+                <p id="company-error" role="alert" className="text-xs text-rose-600">
+                  {errors.company.message}
+                </p>
+              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="budget"
+                className="text-xs font-bold tracking-wide text-slate-500 uppercase"
+              >
+                Presupuesto estimado (opcional)
+              </Label>
+              <Input
+                id="budget"
+                placeholder="Si ya tienes un presupuesto, indícalo"
+                className="border-slate-200 bg-slate-50 focus:border-blue-400 focus:bg-white"
+                aria-invalid={Boolean(errors.budget)}
+                aria-describedby={errors.budget ? "budget-error" : undefined}
+                {...register("budget")}
+              />
+              {errors.budget ? (
+                <p id="budget-error" role="alert" className="text-xs text-rose-600">
+                  {errors.budget.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </details>
         <div className="space-y-1.5">
           <Label
             htmlFor="message"
@@ -517,6 +523,20 @@ export function ContactLeadForm() {
             className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
           >
             {submitState.message}
+            <a
+              href={
+                siteConfig.social.whatsapp +
+                "?text=" +
+                encodeURIComponent(
+                  "Hola Zyteron, necesito ayuda para enviar una consulta desde su web.",
+                )
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block font-bold underline"
+            >
+              Continuar por WhatsApp
+            </a>
           </div>
         ) : null}
 

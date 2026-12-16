@@ -1,3 +1,5 @@
+import { registerWebLeadSafe } from "@/lib/sales-ai/web-leads";
+import { prepareQuote } from "@/lib/commercial/calculator-intake";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { serializeContactLeadDetails } from "@/lib/admin/contact-lead";
@@ -63,13 +65,20 @@ function buildQuoteLeadMessage(meta: QuoteRequestMeta) {
       `Plazo: ${meta.deadlineLabel || "No definido"}`,
       `Urgencia: ${meta.urgencyLabel || "No definida"}`,
     ],
-    cartTotal: budgetRangeToEstimate(meta.budgetRange || "no-claro"),
+    cartTotal: meta.grandTotal,
   });
 }
 
 export async function POST(req: Request) {
   try {
-    const parsed = quoteRequestSchema.safeParse(await boundedJson(req));
+    const prepared = prepareQuote(await boundedJson(req));
+    if (!prepared)
+      return NextResponse.json(
+        { error: "Vuelve a calcular el precio de tu selección." },
+        { status: 400 },
+      );
+    const calc = prepared.estimate;
+    const parsed = quoteRequestSchema.safeParse(prepared.input);
     if (!parsed.success)
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Datos inválidos." },
@@ -97,9 +106,20 @@ export async function POST(req: Request) {
       ...data,
       quoteCode,
       submittedAt,
-      submittedFrom: req.headers.get("referer") || undefined,
+      submittedFrom: calc
+        ? "/calculadora-precio-pagina-web"
+        : req.headers.get("referer") || undefined,
     });
-    const estimate = budgetRangeToEstimate(data.budgetRange),
+    if (calc) {
+      meta.subtotal = calc.subtotal;
+      meta.iva = calc.iva;
+      meta.grandTotal = calc.grandTotal;
+      meta.urgencyLabel = "Por confirmar";
+      meta.budgetRangeLabel = "Por confirmar · Estimación de la calculadora: " + calc.price;
+      meta.terms =
+        "Estimación inicial del desarrollo, sujeta a revisión. Servicios recurrentes por separado.";
+    }
+    const estimate = calc?.subtotal ?? budgetRangeToEstimate(data.budgetRange),
       email = data.contactEmail.trim().toLowerCase(),
       phone = meta.contactWhatsappE164 || data.contactWhatsapp.trim(),
       company = (data.contactCompany || data.businessName).trim();
@@ -122,7 +142,7 @@ export async function POST(req: Request) {
           message: serializeQuoteRequestMeta(meta),
           subtotal: estimate,
           discount: 0,
-          total: estimate,
+          total: calc?.grandTotal ?? estimate,
           status: "PENDING",
         },
       });
@@ -147,6 +167,24 @@ export async function POST(req: Request) {
       };
     });
     if (saved.created) {
+      registerWebLeadSafe({
+        formOrigin: calc ? "Calculadora web" : "Cotizador web",
+        leadId,
+        name: data.contactName,
+        email,
+        phone,
+        company: calc ? null : company,
+        service: calc?.plan || meta.projectTypeLabel,
+        message: [
+          quoteCode,
+          calc?.price,
+          data.projectComment,
+          data.additionalMessage,
+          ...data.projectAnswers.map((answer) => answer.value),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
       try {
         await sendLeadAlertEmail({
           leadId,
@@ -158,13 +196,19 @@ export async function POST(req: Request) {
           company,
           service: meta.projectTypeLabel || "Solicitud web",
           message: buildQuoteLeadSummary(meta),
-          planPrice: estimate,
-          total: estimate,
+          ...(calc
+            ? {
+                planName: calc.plan,
+                ...(estimate ? { subtotal: estimate, iva: calc.iva, total: calc.grandTotal } : {}),
+              }
+            : { planPrice: estimate, total: estimate }),
         });
       } catch {
-        console.error("public_intake_notification_enrichment_failed", { source: "COTIZADOR_WEB", leadId });
+        console.error("public_intake_notification_enrichment_failed", {
+          source: "COTIZADOR_WEB",
+          leadId,
+        });
       }
-
     }
     return NextResponse.json(saved.value, { headers: { "cache-control": "no-store" } });
   } catch (error) {

@@ -21,13 +21,13 @@ const PATH = "/calculadora-precio-pagina-web";
 const BASIC_WEB_PRICE = clp(PLAN_PRICE_AMOUNTS["web-basica"]);
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Calculadora de precio de página web en Chile",
+  title: "Cuánto cuesta una página web en Chile | Calculadora gratis",
   description: `¿Cuánto cuesta una página web en Chile? Web de una página desde ${BASIC_WEB_PRICE} + IVA. Calcula una estimación según funciones, sin registro ni datos de contacto.`,
   path: PATH,
 });
 
 const WHATSAPP_URL = `${siteConfig.social.whatsapp}?text=${encodeURIComponent(
-  "Hola Zyteron, usé la calculadora de precio y quiero cotizar mi página web.",
+  "Hola Zyteron, quiero ayuda para cotizar mi página web.",
 )}`;
 
 /**
@@ -141,7 +141,14 @@ const faqs = [
   },
 ];
 
-export default function CalculadoraPrecioPaginaWebPage() {
+export default async function CalculadoraPrecioPaginaWebPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const planId = typeof query.plan === "string" ? query.plan : undefined;
+  const config = typeof query.config === "string" ? query.config : undefined;
   return (
     <main className="bg-white">
       <JsonLd
@@ -159,7 +166,7 @@ export default function CalculadoraPrecioPaginaWebPage() {
       />
       <JsonLd id="calculadora-faq-schema" data={buildFaqJsonLd(faqs)} />
 
-      <section className="bg-hero-pattern relative overflow-hidden border-b border-slate-200 py-16 sm:py-20">
+      <section className="bg-hero-pattern commercial-intro relative overflow-hidden border-b border-slate-200 py-6 sm:py-9">
         <Container className="space-y-5">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500">
             <Link href="/" className="hover:text-blue-700">
@@ -175,30 +182,31 @@ export default function CalculadoraPrecioPaginaWebPage() {
           </div>
 
           <h1 className="max-w-4xl text-3xl leading-tight font-extrabold tracking-tight text-balance text-slate-900 sm:text-4xl lg:text-5xl">
-            Calculadora: ¿cuánto cuesta una página web en Chile?
+            ¿Cuánto cuesta una página web en Chile?
           </h1>
 
           <p className="max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Una web de presentación de una página parte desde {BASIC_WEB_PRICE} + IVA. Selecciona el
-            tipo de proyecto y sus funciones para obtener una estimación con los precios de Zyteron,
-            sin registro ni datos de contacto. El valor final depende del alcance.
+            Desde {BASIC_WEB_PRICE} + IVA por una web de una página. Elige las funciones, revisa el
+            costo inicial y mensual y envía tu selección sin volver a escribirla.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild className="gap-2 bg-blue-700 font-bold text-white hover:bg-blue-800">
               <Link href="#calculadora">
-                Calcular mi presupuesto <ArrowRight className="h-4 w-4" />
+                Calcular mi precio <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild variant="outline" className="font-semibold">
-              <Link href="/cotizador#solicitud">Solicitar propuesta personalizada</Link>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                Consultar por WhatsApp
+              </a>
             </Button>
           </div>
         </Container>
       </section>
 
-      <section id="calculadora" className="section-alt scroll-mt-24 py-12 sm:py-16">
+      <section id="calculadora" className="section-alt scroll-mt-24 py-6 sm:py-9">
         <Container>
-          <PriceCalculator />
+          <PriceCalculator key={config || planId || "base"} config={config} planId={planId} />
         </Container>
       </section>
 

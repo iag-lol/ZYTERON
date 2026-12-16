@@ -1,4 +1,4 @@
-import { isExcludedWebVisitPath } from "@/lib/analytics/visit-privacy";
+import { isExcludedWebVisitPath, sanitizeWebVisitReferrer } from "@/lib/analytics/visit-privacy";
 import { safeEventParams } from "@/lib/analytics/event-privacy";
 
 import { publicPath, solutionFamilyFor } from "@/lib/commercial/request-context";
@@ -6,16 +6,41 @@ import { analyticsConfig } from "@/config/analytics";
 
 type GoogleAdsEventParams = Record<string, string | number | boolean | null | undefined>;
 
-export function trackAnalyticsEvent(eventName: string, eventParams?: GoogleAdsEventParams) {
-  if (typeof window === "undefined" || isExcludedWebVisitPath(window.location.pathname)) return;
+let initialized = false;
+
+// Encolar config antes del primer evento, incluso si el script externo sigue cargando.
+export function initializePublicAnalytics() {
+  if (
+    typeof window === "undefined" ||
+    !/^(www\.)?zyteron\.cl$/.test(window.location.hostname) ||
+    isExcludedWebVisitPath(window.location.pathname)
+  )
+    return false;
+  if (initialized) return true;
+  window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = (...args: unknown[]) => {
-      window.dataLayer.push(args);
+    window.gtag = function gtag() {
+      // gtag consume IArguments para distinguir sus órdenes de los arrays de datos.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
     };
   }
+  window.gtag("js", new Date());
+  window.gtag("set", {
+    page_location: window.location.origin + window.location.pathname,
+    page_referrer: sanitizeWebVisitReferrer(document.referrer),
+  });
+  window.gtag("config", analyticsConfig.googleAdsTagId);
+  if (/^G-[A-Z0-9]+$/.test(analyticsConfig.googleAnalyticsId)) {
+    window.gtag("config", analyticsConfig.googleAnalyticsId, { send_page_view: false });
+  }
+  initialized = true;
+  return true;
+}
 
+export function trackAnalyticsEvent(eventName: string, eventParams?: GoogleAdsEventParams) {
   try {
+    if (!initializePublicAnalytics()) return;
     window.gtag("set", { page_location: window.location.origin + window.location.pathname });
     const destination =
       /^G-[A-Z0-9]+$/.test(analyticsConfig.googleAnalyticsId) && eventName !== "conversion"

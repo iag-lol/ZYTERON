@@ -63,7 +63,11 @@ function routeExists(route: string, dir: string = APP_DIR): boolean {
     if (routeExists(route, path.join(dir, group.name))) return true;
   }
 
-  if (segments.length === 0) return false;
+  // En Next.js un segmento opcional [[...slug]] también sirve la ruta base.
+  if (segments.length === 0)
+    return entries.some(
+      (entry) => /^\[\[\.\.\.[^\]]+\]\]$/.test(entry.name) && hasLeaf(path.join(dir, entry.name)),
+    );
 
   const [head, ...rest] = segments;
   const restRoute = rest.join("/");

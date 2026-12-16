@@ -1,5 +1,7 @@
 "use client";
 
+import { siteConfig } from "@/config/site";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -8,11 +10,18 @@ import { Container } from "./container";
 import { solutionFamilies } from "@/content/solutions";
 import { PortalAccessLink } from "./portal-access-link";
 
+const servicePaths: Record<string, string> = {
+  "sitios-web": "/desarrollo-web",
+  software: "/sistemas-web",
+  "comercio-digital": "/tiendas-online",
+  automatizacion: "/automatizacion",
+};
+
 const navigation = [
   { href: "/casos-exito", label: "Proyectos" },
   { href: "/integraciones", label: "Integraciones" },
   { href: "/planes", label: "Precios" },
-  { href: "/cotizador/manual", label: "Cotizar online" },
+  { href: "/calculadora-precio-pagina-web", label: "Calcular precio" },
   { href: "/quienes-somos", label: "Empresa" },
   { href: "/contacto", label: "Contacto" },
 ];
@@ -78,7 +87,7 @@ export function SiteHeader() {
                 {solutionFamilies.map((family) => (
                   <Link
                     key={family.id}
-                    href={`/servicios#${family.id}`}
+                    href={servicePaths[family.id] ?? `/servicios#${family.id}`}
                     onClick={(event) => {
                       event.currentTarget.closest("details")?.removeAttribute("open");
                     }}
@@ -122,9 +131,20 @@ export function SiteHeader() {
             <div className="hidden sm:block">
               <PortalAccessLink size="sm" label="Portal clientes" />
             </div>
-            <Link href="/contacto" className="design-button hidden sm:inline-flex">
-              Conversemos <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            <a
+              href={
+                siteConfig.social.whatsapp +
+                "?text=" +
+                encodeURIComponent("Hola Zyteron, quiero cotizar un proyecto.")
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Cotizar por WhatsApp"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 font-semibold text-white hover:bg-emerald-800 sm:px-4 sm:text-sm"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
             <button
               ref={toggleRef}
               type="button"
@@ -156,7 +176,7 @@ export function SiteHeader() {
               {solutionFamilies.map((family) => (
                 <Link
                   key={family.id}
-                  href={`/servicios#${family.id}`}
+                  href={servicePaths[family.id] ?? `/servicios#${family.id}`}
                   onClick={() => setOpen(false)}
                 >
                   {family.shortName}

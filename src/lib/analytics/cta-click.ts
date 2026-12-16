@@ -11,6 +11,7 @@ type CtaClickEventName =
   | "email_click"
   | "phone_click"
   | "contact_cta_click"
+  | "calculator_cta_click"
   | "quote_cta_click";
 
 export function buildCtaClickEvent(href: string, currentUrl: string, serviceHint = "") {
@@ -27,7 +28,10 @@ export function buildCtaClickEvent(href: string, currentUrl: string, serviceHint
       eventName = "whatsapp_click";
     else if (destination.protocol === "mailto:") eventName = "email_click";
     else if (destination.protocol === "tel:") eventName = "phone_click";
-    else if (internal && route === "/contacto") {
+    else if (internal && route === "/calculadora-precio-pagina-web" && current.pathname !== route) {
+      eventName = "calculator_cta_click";
+      formType = "calculator";
+    } else if (internal && route === "/contacto") {
       eventName = "contact_cta_click";
       formType = "contact";
     } else if (

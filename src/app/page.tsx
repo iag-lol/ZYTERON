@@ -31,9 +31,9 @@ import { buildServicesListJsonLd, buildWebPageJsonLd, createPageMetadata } from 
 
 export const revalidate = 3600;
 export const metadata: Metadata = createPageMetadata({
-  title: "Desarrollo de Software y Soluciones Digitales en Chile",
+  title: "Páginas web y desarrollo de software a medida en Chile",
   description:
-    "Software a medida, sistemas empresariales, ecommerce y páginas web profesionales en Chile. Soluciones para gestionar, presentar y hacer crecer tu negocio.",
+    `Páginas web en Chile. ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Calcula el precio de tu sitio, tienda online o sistema y cotiza por WhatsApp con Zyteron.`,
   path: "/",
 });
 
@@ -182,7 +182,7 @@ export default async function Home() {
         id="home-webpage-schema"
         data={buildWebPageJsonLd({
           path: "/",
-          title: "Desarrollo de Software y Soluciones Digitales en Chile | Zyteron",
+          title: "Páginas web y desarrollo de software a medida en Chile | Zyteron",
           description: siteConfig.description,
           breadcrumbs: [{ name: "Inicio", path: "/" }],
         })}
@@ -203,30 +203,32 @@ export default async function Home() {
         <Container className="hero-grid">
           <div className="hero-copy">
             <div className="hero-overline hero-in">
-              <p className="eyebrow">Software y desarrollo digital para empresas y profesionales</p>
+              <p className="eyebrow">Diseño web y desarrollo para empresas</p>
               <span>Santiago, Chile · Desde 2019</span>
             </div>
             <h1 className="hero-in" style={heroDelay(70)}>
-              Desarrollo de software <span>y soluciones digitales a medida</span>
+              Páginas web y software <span>a medida en Chile</span>
             </h1>
             <div className="hero-bottom">
               <p className="hero-note hero-in" style={heroDelay(150)}>
-                Desde presentar tu empresa hasta conectar y gestionar su operación.
+                Web de una página · {fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}
               </p>
               <div className="hero-intro hero-in" style={heroDelay(220)}>
                 <p>
-                  Creamos sistemas empresariales, plataformas de gestión, ecommerce y sitios web
-                  para empresas y profesionales. Desarrollamos herramientas para gestionar personas,
-                  recursos humanos, flotas, productos y operaciones, con integraciones y
-                  automatizaciones adaptadas a cada proyecto.
+                  Muestra tus servicios, recibe pedidos o automatiza tu negocio. Calcula cuánto cuesta tu proyecto y envíanos tu selección para recibir una propuesta.
                 </p>
                 <div className="hero-actions">
-                  <Link href="/contacto?origen=inicio" className="design-button">
-                    Conversemos sobre tu proyecto <ArrowUpRight size={18} />
+                  <Link href="/calculadora-precio-pagina-web#calculadora" className="design-button">
+                    Calcular mi precio <ArrowRight size={18} />
                   </Link>
-                  <Link href="#cotizar" className="text-link">
-                    Cotizar con precio definido <ArrowRight size={16} />
-                  </Link>
+                  <a href={siteConfig.social.whatsapp+"?text="+encodeURIComponent("Hola Zyteron, quiero cotizar un proyecto para mi negocio.")} target="_blank" rel="noopener noreferrer" className="text-link">
+                    Cotizar por WhatsApp <ArrowUpRight size={16} />
+                  </a>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-blue-800 underline underline-offset-4">
+                  <Link href="/paginas-web-para-pymes">Web para pymes</Link>
+                  <Link href="/tiendas-online">Tienda online</Link>
+                  <Link href="/sistemas-web">Software a medida</Link>
                 </div>
               </div>
             </div>
