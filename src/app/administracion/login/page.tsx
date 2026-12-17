@@ -10,10 +10,15 @@ import {normalizeUserRut} from "@control/lib/user-rut";
 
 function AdminLoginInner() {
   const searchParams = useSearchParams();
-  return <AdminLoginForm queryHasError={Boolean(searchParams.get("error"))} />;
+  return (
+    <AdminLoginForm
+      queryHasError={Boolean(searchParams.get("error") || searchParams.get("e"))}
+      commercial={searchParams.get("portal") === "comercial"}
+    />
+  );
 }
 
-function AdminLoginForm({ queryHasError }: { queryHasError: boolean }) {
+function AdminLoginForm({ queryHasError, commercial = false }: { queryHasError: boolean; commercial?: boolean }) {
   const [rut, setRut] = useState("");
   const [pwd, setPwd] = useState("");
   const [showPwd, setShowPwd] = useState(false);
@@ -28,6 +33,25 @@ function AdminLoginForm({ queryHasError }: { queryHasError: boolean }) {
     setError("");
     setHideQueryError(true);
     startTransition(async () => {
+      // Portal de ejecutivos de ventas: sesión propia (RUT + contraseña) hacia /portal-comercial.
+      if (commercial) {
+        try {
+          if (!normalizeUserRut(rut)) throw new Error("Ingresa un RUT válido, incluido su dígito verificador.");
+          const res = await fetch("/api/comercial/login", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rut: rut.trim(), password: pwd }),
+          });
+          const data = (await res.json().catch(() => ({}))) as { redirect?: string; error?: string };
+          if (!res.ok) throw new Error(data.error || "RUT o contraseña incorrectos.");
+          window.location.assign(data.redirect || "/portal-comercial");
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : "No se pudo conectar. Intenta nuevamente.");
+        }
+        return;
+      }
+
       // Las cuentas del equipo se autentican por RUT. La clave administrativa conserva su sesión propia.
       if (rut.trim()) {
         try {
@@ -97,15 +121,24 @@ function AdminLoginForm({ queryHasError }: { queryHasError: boolean }) {
         {/* Tarjeta */}
         <div className="mt-7 rounded-2xl border border-white/10 bg-white p-6 shadow-2xl shadow-slate-950/50 sm:p-8">
           <h1 className="text-[20px] font-extrabold tracking-tight text-slate-900">
-            Tu equipo, conectado.
+            {commercial ? "Portal de ejecutivos de ventas" : "Tu equipo, conectado."}
           </h1>
-          <a href="/equipo" className="mt-3 block text-sm font-semibold text-[#284f3b]">Acceso del equipo con RUT y contraseña →</a>
+          {commercial ? (
+            <p className="mt-2 text-sm text-slate-500">
+              Ingresa con tu RUT y la contraseña que te entregó Zyteron.
+            </p>
+          ) : (
+            <>
+              <a href="/equipo" className="mt-3 block text-sm font-semibold text-[#284f3b]">Acceso del equipo con RUT y contraseña →</a>
+              <a href="/administracion/login?portal=comercial" className="mt-2 block text-sm font-semibold text-[#284f3b]">¿Eres ejecutivo de ventas o freelancer? Ingresa aquí →</a>
+            </>
+          )}
 
           <form className="mt-6 space-y-4" onSubmit={submit}>
             <label className="block">
               <span className="mb-1.5 flex items-baseline justify-between">
                 <span className="text-[12.5px] font-bold text-slate-700">RUT</span>
-                <span className="text-[11px] text-slate-400">Obligatorio para el equipo</span>
+                <span className="text-[11px] text-slate-400">{commercial ? "Obligatorio" : "Obligatorio para el equipo"}</span>
               </span>
               <span className="relative block">
                 <IdCard className="pointer-events-none absolute top-1/2 left-3.5 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
