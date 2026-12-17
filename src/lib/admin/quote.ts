@@ -181,6 +181,11 @@ export type QuoteMeta = {
   submittedAt?: string;
   errorLog?: string[];
   payment?: QuotePaymentConfig;
+  /** Origen comercial: ejecutivo/freelancer que armó la cotización (portal comercial). */
+  commercialOwnerId?: string;
+  commercialOwnerName?: string;
+  commercialQuoteId?: string;
+  commercialLeadId?: string;
 };
 
 type RawQuoteMessage = Partial<QuoteMeta> & {
@@ -369,6 +374,10 @@ export function parseQuoteMessage(message?: string | null): QuoteMeta {
       twilioMessageId: typeof raw.twilioMessageId === "string" ? raw.twilioMessageId : undefined,
       submittedFrom: typeof raw.submittedFrom === "string" ? raw.submittedFrom : undefined,
       submittedAt: typeof raw.submittedAt === "string" ? raw.submittedAt : undefined,
+      commercialOwnerId: typeof raw.commercialOwnerId === "string" ? raw.commercialOwnerId : undefined,
+      commercialOwnerName: typeof raw.commercialOwnerName === "string" ? raw.commercialOwnerName : undefined,
+      commercialQuoteId: typeof raw.commercialQuoteId === "string" ? raw.commercialQuoteId : undefined,
+      commercialLeadId: typeof raw.commercialLeadId === "string" ? raw.commercialLeadId : undefined,
       errorLog: Array.isArray(raw.errorLog)
         ? raw.errorLog.filter((item) => typeof item === "string")
         : [],

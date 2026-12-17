@@ -7,6 +7,8 @@ import {
   BadgeCheck,
   Building2,
   CircleAlert,
+  FileText,
+  Handshake,
   History,
   Loader2,
   ShieldCheck,
@@ -70,6 +72,11 @@ type Member = {
   commissionPendingPayment: number;
   statementsPending: number;
   hasBankData: boolean;
+  quotesSubmitted: number;
+  quotesValidated: number;
+  salesInProgress: number;
+  futureCommission: number;
+  loginsLast30d: number;
 };
 
 type AuditEntry = {
@@ -98,6 +105,9 @@ type Overview = {
     commissionPaid: number;
     commissionPendingPayment: number;
     statementsPending: number;
+    quotesPendingReview: number;
+    salesToCollect: number;
+    futureCommission: number;
   };
   funnel: Array<{ status: string; count: number }>;
   series: Array<{ period: string; created: number; won: number }>;
@@ -111,6 +121,7 @@ const ENTITY_LABEL: Record<string, string> = {
   commission: "Comisión",
   statement: "Liquidación",
   contract: "Contrato",
+  quote: "Cotización",
 };
 
 export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string) => void }) {
@@ -189,6 +200,30 @@ export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string
         />
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard
+          label="Cotizaciones por validar"
+          value={totals.quotesPendingReview}
+          icon={<FileText className="h-4 w-4" />}
+          tone={totals.quotesPendingReview > 0 ? "amber" : "slate"}
+          hint="Revisa precios y alcance antes de que se presenten"
+        />
+        <StatCard
+          label="Ventas por cobrar"
+          value={totals.salesToCollect}
+          icon={<Handshake className="h-4 w-4" />}
+          tone={totals.salesToCollect > 0 ? "violet" : "slate"}
+          hint="El cliente decidió comprar: valida los pagos"
+        />
+        <StatCard
+          label="Comisión por pagos futuros"
+          value={formatCLP(totals.futureCommission)}
+          icon={<Wallet className="h-4 w-4" />}
+          tone="blue"
+          hint="Se libera al validar cada pago del cliente"
+        />
+      </div>
+
       {alerts.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {alerts.slice(0, 6).map((alert, index) => (
@@ -215,7 +250,7 @@ export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel
           title="Desempeño por ejecutivo"
           description="Cartera, avance y estado financiero de cada persona del equipo."
@@ -230,7 +265,7 @@ export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-left">
+              <table className="w-full min-w-[1040px] text-left">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     <th className="px-5 py-2.5">Ejecutivo</th>
@@ -239,6 +274,8 @@ export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string
                     <th className="px-3 py-2.5 text-center">Activos</th>
                     <th className="px-3 py-2.5 text-center">Ganados</th>
                     <th className="px-3 py-2.5 text-center">Gestiones 30d</th>
+                    <th className="px-3 py-2.5 text-center">Cotizaciones</th>
+                    <th className="px-3 py-2.5 text-center">Accesos 30d</th>
                     <th className="px-3 py-2.5 text-right">Comisión</th>
                     <th className="px-5 py-2.5">Estado</th>
                   </tr>
@@ -302,8 +339,28 @@ export function CommercialOverview({ onOpenMember }: { onOpenMember: (id: string
                             {member.snapshot.activities30d}
                           </span>
                         </td>
+                        <td className="px-3 py-3 text-center">
+                          <span className="font-bold text-slate-800">{member.quotesValidated}</span>
+                          <span className="text-[10px] text-slate-400"> / {member.quotesSubmitted}</span>
+                          {member.salesInProgress > 0 && (
+                            <p className="text-[10px] font-bold text-violet-600">{member.salesInProgress} por cobrar</p>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 text-center">
+                          <span className={cn("font-bold", member.loginsLast30d === 0 ? "text-rose-600" : "text-slate-700")}>
+                            {member.loginsLast30d}
+                          </span>
+                          <p className="text-[10px] text-slate-400">
+                            {member.last_login_at ? relativeTime(member.last_login_at) : "nunca"}
+                          </p>
+                        </td>
                         <td className="px-3 py-3 text-right">
                           <p className="font-extrabold text-slate-900">{formatCLP(member.commissionGross)}</p>
+                          {member.futureCommission > 0 && (
+                            <p className="text-[10px] text-violet-600">
+                              {formatCLP(member.futureCommission)} futura
+                            </p>
+                          )}
                           {member.commissionPendingPayment > 0 && (
                             <p className="text-[10px] text-amber-600">
                               {formatCLP(member.commissionPendingPayment)} por pagar

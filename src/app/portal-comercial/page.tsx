@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CheckCircle2,
   CircleAlert,
+  FileText,
   History,
   Target,
   TrendingUp,
@@ -67,6 +68,12 @@ export default async function PortalComercialHome() {
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-blue-500"
             >
               <Building2 className="h-4 w-4" /> Ir a mi cartera
+            </Link>
+            <Link
+              href="/portal-comercial/cotizaciones"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-emerald-500"
+            >
+              <FileText className="h-4 w-4" /> Cotizar a un cliente
             </Link>
             <Link
               href="/portal-comercial/centro"
@@ -152,7 +159,7 @@ export default async function PortalComercialHome() {
         />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           {/* Embudo */}
           <Panel

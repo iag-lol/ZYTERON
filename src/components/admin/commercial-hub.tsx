@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ContactRound, LayoutDashboard, UserCog, Wallet } from "lucide-react";
+import { ContactRound, FileText, LayoutDashboard, UserCog, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CommercialLeadsManager } from "@/components/admin/commercial-leads-manager";
 import { CommercialUsersManager } from "@/components/admin/commercial-users-manager";
 import { CommercialOverview } from "@/components/admin/commercial-overview";
 import { CommercialFinanceManager } from "@/components/admin/commercial-finance-manager";
+import { CommercialSalesManager } from "@/components/admin/commercial-sales-manager";
 
 /**
  * Centro de mando del área comercial. Reúne en un mismo lugar el estado del
@@ -17,6 +18,7 @@ import { CommercialFinanceManager } from "@/components/admin/commercial-finance-
 const TABS = [
   { id: "panel", label: "Panel general", icon: LayoutDashboard },
   { id: "leads", label: "Registros y potenciales", icon: ContactRound },
+  { id: "ventas", label: "Cotizaciones y ventas", icon: FileText },
   { id: "equipo", label: "Equipo", icon: UserCog },
   { id: "finanzas", label: "Comisiones y liquidaciones", icon: Wallet },
 ] as const;
@@ -39,7 +41,7 @@ export function CommercialHub({ initialTab }: { initialTab?: string }) {
       <div>
         <h1 className="text-xl font-extrabold text-slate-900">Comercial · Partners y ejecutivos</h1>
         <p className="text-[12.5px] text-slate-500">
-          Avance del equipo, evaluación de contactos, ficha completa de cada persona y control de pagos.
+          Avance del equipo, evaluación de contactos, validación de cotizaciones y pagos, ficha completa de cada persona y comisiones.
         </p>
       </div>
 
@@ -60,6 +62,7 @@ export function CommercialHub({ initialTab }: { initialTab?: string }) {
 
       {tab === "panel" && <CommercialOverview onOpenMember={openMember} />}
       {tab === "leads" && <CommercialLeadsManager />}
+      {tab === "ventas" && <CommercialSalesManager />}
       {tab === "equipo" && (
         <CommercialUsersManager
           embedded
