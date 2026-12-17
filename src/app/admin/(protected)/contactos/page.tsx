@@ -1,5 +1,13 @@
+import { OpportunityQualification } from "@/components/commercial/opportunity-qualification";
 import Link from "next/link";
-import { Mail, MessageSquare, Building2, BriefcaseBusiness, Clock3, ExternalLink } from "lucide-react";
+import {
+  Mail,
+  MessageSquare,
+  Building2,
+  BriefcaseBusiness,
+  Clock3,
+  ExternalLink,
+} from "lucide-react";
 import { getContactLeads } from "@/lib/admin/repository";
 import { parseContactLeadDetails } from "@/lib/admin/contact-lead";
 import { ContactLeadActions } from "@/components/admin/contact-lead-actions";
@@ -37,7 +45,12 @@ function isQuoteLead(lead: { source?: string | null; type?: string | null }) {
   );
 }
 
-export default async function AdminContactosPage() {
+export default async function AdminContactosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ funnel_saved?: string; funnel_error?: string }>;
+}) {
+  const feedback = await searchParams;
   const rows = await getContactLeads();
   const contacts = rows
     .slice()
@@ -64,9 +77,19 @@ export default async function AdminContactosPage() {
 
   return (
     <div className="space-y-8">
+      {feedback.funnel_saved && (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">
+          Registro comercial guardado.
+        </p>
+      )}
+      {feedback.funnel_error && (
+        <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">
+          No se pudo guardar. Verifica los criterios y vuelve a intentar.
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">CRM</p>
+          <p className="text-[11px] font-bold tracking-[0.2em] text-slate-400 uppercase">CRM</p>
           <h1 className="mt-1 text-2xl font-extrabold text-slate-900">Contactos web</h1>
           <p className="mt-1 text-sm text-slate-500">
             Solicitudes enviadas desde contacto público y cotizador web
@@ -102,19 +125,24 @@ export default async function AdminContactosPage() {
             icon: Mail,
           },
         ].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div
+            key={card.label}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700">
               <card.icon className="h-5 w-5" />
             </div>
             <p className="mt-3 text-3xl font-extrabold text-slate-900">{card.value}</p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">{card.label}</p>
+            <p className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
+              {card.label}
+            </p>
             <p className="mt-1 text-[11px] text-slate-500">{card.helper}</p>
           </div>
         ))}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid grid-cols-[2fr_1.2fr_1.2fr_1fr_2.4fr] gap-4 border-b border-slate-100 bg-slate-50 px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+        <div className="grid grid-cols-[2fr_1.2fr_1.2fr_1fr_2.4fr] gap-4 border-b border-slate-100 bg-slate-50 px-6 py-3 text-[11px] font-bold tracking-widest text-slate-400 uppercase">
           <span>Contacto</span>
           <span>Empresa</span>
           <span>Servicio</span>
@@ -138,18 +166,27 @@ export default async function AdminContactosPage() {
               ];
 
               return (
-                <div key={lead.id} className="grid grid-cols-[2fr_1.2fr_1.2fr_1fr_2.4fr] gap-4 px-6 py-4 text-sm">
+                <div
+                  key={lead.id}
+                  className="grid grid-cols-[2fr_1.2fr_1.2fr_1fr_2.4fr] gap-4 px-6 py-4 text-sm"
+                >
                   <div className="min-w-0">
                     <div className="flex items-center gap-3">
-                      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${palette[index % palette.length]}`}>
+                      <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${palette[index % palette.length]}`}
+                      >
                         {initials(lead.name)}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900">{lead.name || "Sin nombre"}</p>
-                        <p className="truncate text-[11px] text-slate-500">{lead.email || "Sin email"}</p>
+                        <p className="truncate text-sm font-bold text-slate-900">
+                          {lead.name || "Sin nombre"}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {lead.email || "Sin email"}
+                        </p>
                         <div className="mt-1 flex items-center gap-1.5">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
                               isQuoteLead(lead)
                                 ? "bg-blue-100 text-blue-700"
                                 : "bg-slate-100 text-slate-600"
@@ -159,14 +196,21 @@ export default async function AdminContactosPage() {
                           </span>
                           {lead.details.cartTotal ? (
                             <span className="text-[11px] font-semibold text-blue-700">
-                              Total: {new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(lead.details.cartTotal)}
+                              Total:{" "}
+                              {new Intl.NumberFormat("es-CL", {
+                                style: "currency",
+                                currency: "CLP",
+                                maximumFractionDigits: 0,
+                              }).format(lead.details.cartTotal)}
                             </span>
                           ) : null}
                         </div>
                       </div>
                     </div>
                     {lead.details.brief ? (
-                      <p className="mt-2 whitespace-pre-line text-[12px] leading-5 text-slate-500">{lead.details.brief}</p>
+                      <p className="mt-2 text-[12px] leading-5 whitespace-pre-line text-slate-500">
+                        {lead.details.brief}
+                      </p>
                     ) : null}
                     {lead.details.cartLines && lead.details.cartLines.length > 0 ? (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -195,7 +239,9 @@ export default async function AdminContactosPage() {
                       {lead.details.service || "No especificado"}
                     </p>
                     {lead.details.selectedPlan ? (
-                      <p className="mt-1 text-[11px] text-slate-500">Plan: {lead.details.selectedPlan}</p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Plan: {lead.details.selectedPlan}
+                      </p>
                     ) : null}
                     {lead.details.selectedExtras && lead.details.selectedExtras.length > 0 ? (
                       <p className="mt-1 text-[11px] text-slate-500">
@@ -206,7 +252,26 @@ export default async function AdminContactosPage() {
 
                   <div className="text-[12px] text-slate-600">{formatDate(lead.createdAt)}</div>
 
-                  <ContactLeadActions leadId={lead.id} email={lead.email} phone={lead.phone} />
+                  <div>
+                    {lead.details.notificationStatus === "failed" && (
+                      <p className="mb-2 text-xs font-bold text-rose-700">
+                        Solicitud recibida; aviso por correo fallido. Contactar desde esta ficha.
+                      </p>
+                    )}
+                    <ContactLeadActions leadId={lead.id} email={lead.email} phone={lead.phone} />
+                    {lead.source === "CONTACTO_WEB" && (
+                      <details className="mt-3">
+                        <summary className="cursor-pointer font-semibold text-blue-700">
+                          Calificar oportunidad y registrar venta
+                        </summary>
+                        <OpportunityQualification
+                          id={lead.id}
+                          contact
+                          funnel={lead.details.commercialFunnel || {}}
+                        />
+                      </details>
+                    )}
+                  </div>
                 </div>
               );
             })

@@ -1,6 +1,7 @@
 import { ACTIVE_PROGRESS, currentPeriod } from "@/config/commercial";
 import type { Commission, Statement } from "@/lib/commercial/finance";
 import { listCommissions, listStatements } from "@/lib/commercial/finance";
+import { listAllQuotes } from "@/lib/commercial/quotes";
 import {
   commercialDb,
   listAllCommercialLeads,
@@ -240,6 +241,15 @@ export type TeamMemberRow = {
   commissionPendingPayment: number;
   statementsPending: number;
   hasBankData: boolean;
+  /** Cotizaciones enviadas a validación (cualquier estado posterior incluido). */
+  quotesSubmitted: number;
+  quotesValidated: number;
+  /** Ventas donde el cliente decidió comprar y aún hay saldo por validar. */
+  salesInProgress: number;
+  /** Comisión comprometida por pagos futuros de ventas ya aceptadas. */
+  futureCommission: number;
+  /** Ingresos al portal en los últimos 30 días. */
+  loginsLast30d: number;
 };
 
 export type TeamOverview = {
@@ -257,6 +267,9 @@ export type TeamOverview = {
     commissionPaid: number;
     commissionPendingPayment: number;
     statementsPending: number;
+    quotesPendingReview: number;
+    salesToCollect: number;
+    futureCommission: number;
   };
   funnel: FunnelStep[];
   series: Array<{ period: string; created: number; won: number }>;
@@ -264,7 +277,8 @@ export type TeamOverview = {
 };
 
 export async function getTeamOverview(): Promise<TeamOverview> {
-  const [users, leads, activitiesResult, commissions, statements] = await Promise.all([
+  const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const [users, leads, activitiesResult, commissions, statements, quotesResult, loginsResult] = await Promise.all([
     listCommercialUsers(),
     listAllCommercialLeads(),
     commercialDb()
@@ -274,7 +288,21 @@ export async function getTeamOverview(): Promise<TeamOverview> {
       .limit(3000),
     listCommissions(),
     listStatements(),
+    listAllQuotes(),
+    commercialDb()
+      .from("commercial_audit_log")
+      .select("owner_id")
+      .eq("action", "login")
+      .gte("created_at", since30)
+      .limit(5000),
   ]);
+
+  const quotes = quotesResult.quotes;
+  const loginsByOwner = new Map<string, number>();
+  for (const row of (loginsResult.data as Array<{ owner_id: string | null }>) ?? []) {
+    if (!row.owner_id) continue;
+    loginsByOwner.set(row.owner_id, (loginsByOwner.get(row.owner_id) ?? 0) + 1);
+  }
 
   const activities =
     (activitiesResult.data as Array<{ owner_id: string; occurred_at: string; actor_type: string }>) ?? [];
@@ -297,6 +325,7 @@ export async function getTeamOverview(): Promise<TeamOverview> {
     const ownerActivities = activitiesByOwner.get(user.id) ?? [];
     const ownerCommissions = commissions.filter((item) => item.owner_id === user.id);
     const ownerStatements = statements.filter((item) => item.owner_id === user.id);
+    const ownerQuotes = quotes.filter((item) => item.owner_id === user.id);
     const gross = ownerCommissions.reduce((sum, item) => sum + (Number(item.gross_amount) || 0), 0);
     const paid = ownerCommissions
       .filter((item) => item.status === "paid")
@@ -322,6 +351,13 @@ export async function getTeamOverview(): Promise<TeamOverview> {
       commissionPendingPayment: gross - paid,
       statementsPending: ownerStatements.filter((item) => item.status === "issued").length,
       hasBankData: Boolean(user.bank_name && user.bank_account_number),
+      quotesSubmitted: ownerQuotes.filter((item) => item.status !== "draft" && item.status !== "cancelled").length,
+      quotesValidated: ownerQuotes.filter((item) => ["approved", "client_accepted", "paid"].includes(item.status)).length,
+      salesInProgress: ownerQuotes.filter((item) => item.status === "client_accepted").length,
+      futureCommission: ownerQuotes
+        .filter((item) => item.status === "client_accepted")
+        .reduce((sum, item) => sum + item.commission_expected, 0),
+      loginsLast30d: loginsByOwner.get(user.id) ?? 0,
     };
   });
 
@@ -349,6 +385,32 @@ export async function getTeamOverview(): Promise<TeamOverview> {
       kind: "danger",
       title: `${teamSnapshot.overdueFollowUps} seguimiento(s) vencido(s)`,
       detail: "Hay compromisos de contacto que ya pasaron su fecha.",
+    });
+  }
+  const quotesPendingReview = quotes.filter((item) => item.status === "pending_review").length;
+  const salesToCollect = quotes.filter((item) => item.status === "client_accepted").length;
+  const futureCommission = quotes
+    .filter((item) => item.status === "client_accepted")
+    .reduce((sum, item) => sum + item.commission_expected, 0);
+  if (quotesResult.migrationPending) {
+    alerts.push({
+      kind: "danger",
+      title: "Falta activar el módulo de cotizaciones",
+      detail: "Ejecuta supabase/commercial_sales_flow.sql en Supabase para habilitar cotizaciones y ventas.",
+    });
+  }
+  if (quotesPendingReview > 0) {
+    alerts.push({
+      kind: "warning",
+      title: `${quotesPendingReview} cotización(es) por validar`,
+      detail: "Revisa precios y alcance en la pestaña Cotizaciones y ventas.",
+    });
+  }
+  if (salesToCollect > 0) {
+    alerts.push({
+      kind: "info",
+      title: `${salesToCollect} venta(s) por cobrar`,
+      detail: "El cliente ya decidió comprar: valida los pagos para liberar la comisión.",
     });
   }
   const issuedStatements = statements.filter((item) => item.status === "issued").length;
@@ -394,6 +456,9 @@ export async function getTeamOverview(): Promise<TeamOverview> {
       commissionPaid,
       commissionPendingPayment: commissionGross - commissionPaid,
       statementsPending: issuedStatements,
+      quotesPendingReview,
+      salesToCollect,
+      futureCommission,
     },
     funnel: Array.from(funnelCounts.entries()).map(([status, count]) => ({ status, count })),
     series: buildMonthlySeries(leads),

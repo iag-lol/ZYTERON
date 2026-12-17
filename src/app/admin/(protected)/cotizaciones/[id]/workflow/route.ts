@@ -1,3 +1,4 @@
+import { requirePortalAdminApiSession } from "@/lib/auth/portal-admin-api";
 import { NextResponse } from "next/server";
 import { getQuoteById, updateRowsWithFallback } from "@/lib/admin/repository";
 import {
@@ -24,9 +25,13 @@ function safeRedirectPath(value: unknown) {
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const auth = await requirePortalAdminApiSession();
+  if (auth.error) return auth.error;
   const { id } = await context.params;
   const formData = await request.formData();
-  const nextStage = String(formData.get("stage") || "").trim().toUpperCase() as QuoteRequestStage;
+  const nextStage = String(formData.get("stage") || "")
+    .trim()
+    .toUpperCase() as QuoteRequestStage;
   const redirectTo = safeRedirectPath(formData.get("redirectTo"));
   const redirectUrl = new URL(redirectTo, request.url);
 
@@ -47,6 +52,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const updatedMeta = {
       ...meta,
       requestStage: nextStage,
+      commercialFunnel: {
+        ...meta.commercialFunnel,
+        ...(nextStage === "CONTACTADO" && !meta.commercialFunnel?.firstContactAt
+          ? { firstContactAt: new Date().toISOString() }
+          : {}),
+      },
     };
 
     await updateRowsWithFallback(

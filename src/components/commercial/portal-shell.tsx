@@ -11,6 +11,7 @@ import {
   Check,
   ChevronLeft,
   CircleUser,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/portal-comercial", label: "Panel", icon: LayoutDashboard, exact: true },
   { href: "/portal-comercial/cartera", label: "Mi cartera", icon: Building2 },
+  { href: "/portal-comercial/cotizaciones", label: "Cotizaciones y ventas", icon: FileText },
   { href: "/portal-comercial/agenda", label: "Agenda y seguimiento", icon: CalendarClock },
   { href: "/portal-comercial/ganancias", label: "Ganancias y liquidaciones", icon: Wallet },
   { href: "/portal-comercial/centro", label: "Centro de conocimiento", icon: BookOpenCheck },
@@ -118,10 +120,10 @@ export function CommercialPortalShell({
 
   return (
     <div className="min-h-screen bg-slate-950">
-      <div className="grid min-h-screen lg:grid-cols-[276px_1fr]">
+      <div className="grid min-h-screen grid-cols-[minmax(0,1fr)] lg:grid-cols-[276px_minmax(0,1fr)]">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-40 flex w-[276px] flex-col border-r border-white/10 bg-slate-950/95 px-4 py-5 backdrop-blur-xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+            "fixed inset-y-0 left-0 z-40 flex w-[276px] max-w-[85vw] flex-col overflow-y-auto border-r border-white/10 bg-slate-950/95 px-4 py-5 backdrop-blur-xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
             open ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -202,7 +204,7 @@ export function CommercialPortalShell({
           </p>
         </aside>
 
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen min-w-0 flex-col bg-slate-50">
           <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
@@ -244,7 +246,7 @@ export function CommercialPortalShell({
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-2 w-[330px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-[380px]">
+                  <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[380px]">
                     <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
                       <p className="text-[13px] font-extrabold text-slate-900">Avisos de Zyteron</p>
                       {unread > 0 && (

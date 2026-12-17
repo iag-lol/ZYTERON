@@ -5,12 +5,16 @@ import {
   Banknote,
   Briefcase,
   Building2,
+  Check,
   Copy,
   FileSignature,
   History,
   IdCard,
   KeyRound,
   Loader2,
+  Pause,
+  Play,
+  RefreshCw,
   Search,
   ShieldCheck,
   Target,
@@ -23,6 +27,7 @@ import {
 } from "lucide-react";
 import {
   COMMISSION_STATUS_INFO,
+  DEFAULT_COMMISSION_PCT,
   PROGRESS_INFO,
   ROLE_INFO,
   STATEMENT_STATUS_INFO,
@@ -157,8 +162,16 @@ type AuditRow = {
   created_at: string;
 };
 
+type UserChecks = {
+  identity_verified_at: string | null;
+  identity_note: string | null;
+  bank_verified_at: string | null;
+  bank_note: string | null;
+};
+
 type MemberDetail = {
   user: CommercialUser;
+  checks: UserChecks;
   snapshot: Snapshot;
   leads: Lead[];
   activities: ActivityRow[];
@@ -172,11 +185,11 @@ const EMPTY_FORM = {
   rut: "",
   email: "",
   phone: "",
-  role: "partner",
+  role: "executive",
   position: "",
-  contractType: "honorarios",
+  contractType: "freelance",
   startedAt: "",
-  commissionPct: "",
+  commissionPct: String(DEFAULT_COMMISSION_PCT),
   goalMonthlyLeads: "",
   goalMonthlyWon: "",
   password: "",
@@ -421,6 +434,32 @@ export function CommercialUsersManager({
   );
 }
 
+/** Contraseña provisoria legible: sin caracteres ambiguos (0/O, 1/l/I). */
+function generatePassword(length = 12): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = new Uint32Array(length);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (value) => alphabet[value % alphabet.length]).join("");
+}
+
+function welcomeMessage(input: { name: string; rut: string; password: string; commissionPct: string }) {
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://www.zyteron.cl";
+  return [
+    `Hola ${input.name.split(" ")[0]}, te damos la bienvenida al equipo comercial de Zyteron.`,
+    "",
+    `Ingresa aquí: ${origin}/admin/login`,
+    `Usuario (tu RUT): ${input.rut}`,
+    `Contraseña provisoria: ${input.password}`,
+    "",
+    "Al entrar te pediremos cambiarla. Después:",
+    "1) Completa tu perfil: datos personales, domicilio y cuenta bancaria (es obligatorio para pagarte).",
+    "2) Revisa el Centro de conocimiento: precios, correos de ejemplo y cómo presentar a Zyteron.",
+    "3) Registra a cada cliente que contactes en Mi cartera y cotiza desde Cotizaciones.",
+    "",
+    `Tu comisión es del ${input.commissionPct || DEFAULT_COMMISSION_PCT}% sobre el neto efectivamente pagado por el cliente.`,
+  ].join("\n");
+}
+
 function CreateUserModal({
   onClose,
   onCreated,
@@ -431,6 +470,8 @@ function CreateUserModal({
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [created, setCreated] = useState<{ name: string; rut: string; password: string; commissionPct: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function set(key: keyof typeof EMPTY_FORM, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -461,12 +502,65 @@ function CreateUserModal({
           }),
         }),
       );
-      await onCreated("Usuario comercial creado. Entrégale su contraseña inicial de forma segura.");
+      setCreated({
+        name: form.name.trim(),
+        rut: form.rut.trim(),
+        password: form.password,
+        commissionPct: form.commissionPct || String(DEFAULT_COMMISSION_PCT),
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo crear el usuario.");
     } finally {
       setSaving(false);
     }
+  }
+
+  if (created) {
+    const message = welcomeMessage(created);
+    return (
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-sm sm:items-center sm:p-5">
+        <div className="max-h-[95vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl">
+          <div className="border-b border-slate-100 px-5 py-4">
+            <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-slate-900">
+              <Check className="h-5 w-5 rounded-full bg-emerald-100 p-1 text-emerald-600" /> Acceso creado
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-slate-500">
+              Copia este mensaje y envíalo por un canal privado. La contraseña no se vuelve a mostrar.
+            </p>
+          </div>
+          <div className="space-y-3 p-5">
+            <pre className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 text-[12px] leading-5 text-slate-700">
+              {message}
+            </pre>
+            <div className="flex flex-wrap gap-2">
+              <PrimaryButton
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(message).catch(() => {});
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2500);
+                }}
+              >
+                <Copy className="h-4 w-4" /> {copied ? "¡Copiado!" : "Copiar mensaje"}
+              </PrimaryButton>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-[12.5px] font-bold text-emerald-700 hover:bg-emerald-100"
+              >
+                Enviar por WhatsApp
+              </a>
+            </div>
+          </div>
+          <div className="flex justify-end border-t border-slate-100 px-5 py-3">
+            <GhostButton type="button" onClick={() => void onCreated("Usuario comercial creado y listo para ingresar.")}>
+              Listo
+            </GhostButton>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -533,6 +627,8 @@ function CreateUserModal({
                 value={form.contractType}
                 onChange={(event) => set("contractType", event.target.value)}
               >
+                <option value="freelance">Freelance (honorarios)</option>
+                <option value="practicante">Practicante</option>
                 <option value="honorarios">Honorarios</option>
                 <option value="colaborador">Colaborador</option>
                 <option value="partner">Partner externo</option>
@@ -558,13 +654,23 @@ function CreateUserModal({
                 value={form.commissionPct}
                 onChange={(event) => set("commissionPct", event.target.value)}
               />
-              <InputField
-                label="Contraseña inicial"
-                required
-                placeholder="Mínimo 6 caracteres"
-                value={form.password}
-                onChange={(event) => set("password", event.target.value)}
-              />
+              <div>
+                <InputField
+                  label="Contraseña inicial"
+                  required
+                  minLength={6}
+                  placeholder="Mínimo 6 caracteres"
+                  value={form.password}
+                  onChange={(event) => set("password", event.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => set("password", generatePassword())}
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-blue-700 hover:underline"
+                >
+                  <RefreshCw className="h-3 w-3" /> Generar contraseña segura
+                </button>
+              </div>
             </div>
             <p className="mt-2 text-[11px] text-slate-400">
               {ROLE_INFO[form.role]?.description}
@@ -678,6 +784,29 @@ function MemberDrawer({
     [id, load, onChanged],
   );
 
+  const setCheck = useCallback(
+    async (type: "identity" | "bank", verified: boolean, note: string) => {
+      setSaving(true);
+      setError("");
+      try {
+        await readJson(
+          await fetch(`/api/admin/comercial/users/${id}/checks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type, verified, note }),
+          }),
+        );
+        await load();
+        await onChanged(verified ? "Verificación registrada." : "Verificación retirada.");
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "No se pudo registrar la verificación.");
+      } finally {
+        setSaving(false);
+      }
+    },
+    [id, load, onChanged],
+  );
+
   async function resetPassword() {
     const password = window.prompt("Nueva contraseña provisoria (mínimo 6 caracteres):");
     if (!password) return;
@@ -761,6 +890,7 @@ function MemberDrawer({
                   detail={detail}
                   saving={saving}
                   onPatch={patch}
+                  onCheck={setCheck}
                   onResetPassword={resetPassword}
                   onDelete={removeUser}
                 />
@@ -783,20 +913,118 @@ function MemberDrawer({
   );
 }
 
+function MemberChecks({
+  user,
+  checks,
+  saving,
+  onCheck,
+}: {
+  user: CommercialUser;
+  checks: UserChecks;
+  saving: boolean;
+  onCheck: (type: "identity" | "bank", verified: boolean, note: string) => Promise<void>;
+}) {
+  const profileFields: Array<[string, unknown]> = [
+    ["RUT", user.rut],
+    ["Correo", user.email],
+    ["Teléfono", user.phone],
+    ["Dirección", user.address],
+    ["Comuna", user.comuna],
+    ["Fecha de nacimiento", user.birth_date],
+    ["Banco", user.bank_name],
+    ["Cuenta", user.bank_account_number],
+    ["Titular", user.bank_account_holder],
+    ["RUT titular", user.bank_account_rut],
+  ];
+  const missing = profileFields.filter(([, value]) => !value).map(([label]) => label);
+  const completeness = Math.round(((profileFields.length - missing.length) / profileFields.length) * 100);
+
+  const rows: Array<{ type: "identity" | "bank"; title: string; help: string; at: string | null; note: string | null }> = [
+    {
+      type: "identity",
+      title: "Identidad verificada",
+      help: "Compara la cédula de identidad con el nombre, RUT y domicilio de la ficha.",
+      at: checks?.identity_verified_at ?? null,
+      note: checks?.identity_note ?? null,
+    },
+    {
+      type: "bank",
+      title: "Cuenta bancaria verificada",
+      help: "El titular y el RUT de la cuenta deben coincidir con la persona. Se retira sola si cambia la cuenta.",
+      at: checks?.bank_verified_at ?? null,
+      note: checks?.bank_note ?? null,
+    },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SectionTitle>Verificación antes de pagar</SectionTitle>
+        <span className={cn("text-[11px] font-bold", completeness === 100 ? "text-emerald-600" : "text-amber-600")}>
+          Ficha {completeness}% completa
+        </span>
+      </div>
+      {missing.length > 0 && (
+        <p className="mt-1 text-[11px] text-amber-700">Falta: {missing.join(", ")}.</p>
+      )}
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {rows.map((row) => (
+          <div key={row.type} className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12.5px] font-extrabold text-slate-800">{row.title}</p>
+              <Pill
+                label={row.at ? "Verificada" : "Pendiente"}
+                cls={row.at ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-amber-50 text-amber-700 ring-amber-200"}
+              />
+            </div>
+            <p className="mt-1 text-[11px] leading-4 text-slate-500">{row.help}</p>
+            {row.at && <p className="mt-1 text-[10.5px] text-slate-400">{formatDate(row.at, true)}</p>}
+            {row.note && <p className="mt-1 text-[10.5px] text-slate-500">{row.note}</p>}
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                if (row.at) {
+                  if (window.confirm("¿Retirar esta verificación?")) void onCheck(row.type, false, "");
+                  return;
+                }
+                const note = window.prompt("Observación de la verificación (opcional):", "") ?? null;
+                if (note === null) return;
+                void onCheck(row.type, true, note);
+              }}
+              className={cn(
+                "mt-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] font-bold transition-colors disabled:opacity-50",
+                row.at
+                  ? "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  : "bg-emerald-600 text-white hover:bg-emerald-700",
+              )}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" /> {row.at ? "Retirar verificación" : "Marcar como verificada"}
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function MemberSheet({
   detail,
   saving,
   onPatch,
+  onCheck,
   onResetPassword,
   onDelete,
 }: {
   detail: MemberDetail;
   saving: boolean;
   onPatch: (body: Record<string, unknown>, message: string) => Promise<boolean>;
+  onCheck: (type: "identity" | "bank", verified: boolean, note: string) => Promise<void>;
   onResetPassword: () => void;
   onDelete: () => void;
 }) {
-  const { user } = detail;
+  const { user, checks } = detail;
+  const suspended = user.status === "suspended";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -825,7 +1053,33 @@ function MemberSheet({
           Creado {formatDate(user.created_at)} · Últ. acceso{" "}
           {user.last_login_at ? formatDate(user.last_login_at, true) : "nunca"}
         </span>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => {
+            const message = suspended
+              ? `¿Reactivar el acceso de ${user.name}?`
+              : `¿Suspender el acceso de ${user.name}? No podrá ingresar al portal hasta que lo reactives. Sus datos se conservan.`;
+            if (window.confirm(message)) {
+              void onPatch(
+                { status: suspended ? "active" : "suspended" },
+                suspended ? "Acceso reactivado." : "Acceso suspendido.",
+              );
+            }
+          }}
+          className={cn(
+            "ml-auto inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11.5px] font-bold transition-colors disabled:opacity-50",
+            suspended
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+              : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100",
+          )}
+        >
+          {suspended ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+          {suspended ? "Reactivar acceso" : "Suspender acceso"}
+        </button>
       </div>
+
+      <MemberChecks user={user} checks={checks} saving={saving} onCheck={onCheck} />
 
       <fieldset disabled={saving} className="space-y-5">
         <section>
@@ -849,6 +1103,8 @@ function MemberSheet({
             </SelectField>
             <SelectField label="Tipo de vínculo" name="contract_type" defaultValue={user.contract_type ?? ""}>
               <option value="">Sin definir</option>
+              <option value="freelance">Freelance (honorarios)</option>
+              <option value="practicante">Practicante</option>
               <option value="honorarios">Honorarios</option>
               <option value="colaborador">Colaborador</option>
               <option value="partner">Partner externo</option>

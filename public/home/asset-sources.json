@@ -1,0 +1,171 @@
+{
+  "reviewed": "11-11-2026",
+  "photographyLicense": "https://unsplash.com/license",
+  "brandUse": "Identificación de plataformas; no implica alianza, certificación ni respaldo.",
+  "assets": [
+    {
+      "file": "integraciones/flow.svg",
+      "source": "https://web.flow.cl/es-cl/",
+      "type": "brand",
+      "displayNote": "Color de marca oscuro para fondo blanco; SVG original con variable CSS resuelta.",
+      "bytes": 7616
+    },
+    {
+      "file": "integraciones/bsale.svg",
+      "source": "https://www.bsale.cl/",
+      "type": "brand",
+      "bytes": 3610
+    },
+    {
+      "file": "rubros/comercio.webp",
+      "source": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 165870
+    },
+    {
+      "file": "rubros/industria.webp",
+      "source": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 294294
+    },
+    {
+      "file": "rubros/transporte.webp",
+      "source": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 142868
+    },
+    {
+      "file": "rubros/salud.webp",
+      "source": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 111836
+    },
+    {
+      "file": "rubros/educacion.webp",
+      "source": "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "bytes": 193286
+    },
+    {
+      "file": "rubros/instituciones.webp",
+      "source": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 232052
+    },
+    {
+      "file": "rubros/deporte.webp",
+      "source": "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 187618
+    },
+    {
+      "file": "rubros/turismo.webp",
+      "source": "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 278304
+    },
+    {
+      "file": "rubros/servicios.webp",
+      "source": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=960&h=1100&q=82&fm=webp",
+      "type": "photograph",
+      "bytes": 128660
+    },
+    {
+      "file": "integraciones/transbank.svg",
+      "source": "https://publico.transbank.cl/documents/20129/38535804/logo_tbk.svg",
+      "type": "brand",
+      "bytes": 12562
+    },
+    {
+      "file": "integraciones/mercadopago.svg",
+      "source": "https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/7.8.4/mercadopago/favicon.svg",
+      "type": "brand",
+      "bytes": 4565
+    },
+    {
+      "file": "integraciones/khipu.svg",
+      "source": "https://docs.khipu.com/assets/khipu-light.0d28d19a7b3fbb98d3ad4dc4761866fa42ebe71510e66f24309166fadbfb96b1.9c1bb791.svg",
+      "type": "brand",
+      "bytes": 12786,
+      "displayNote": "Recorte del viewBox al logotipo Khipu; excluye el prefijo de documentación."
+    },
+    {
+      "file": "integraciones/defontana.svg",
+      "source": "https://www.defontana.com/hubfs/logo_defontana_.svg",
+      "type": "brand",
+      "bytes": 11836
+    },
+    {
+      "file": "integraciones/nubox.svg",
+      "source": "https://www.nubox.com/hubfs/Logotipo%20Nubox.svg",
+      "type": "brand",
+      "bytes": 6413
+    },
+    {
+      "file": "integraciones/chilexpress.svg",
+      "source": "https://www.chilexpress.cl/Resources/bootstrap-4.5.3-kit-chilexpress/img/logo_chilexpress_negro.svg",
+      "type": "brand",
+      "bytes": 3130
+    },
+    {
+      "file": "integraciones/starken.webp",
+      "source": "https://starken.cl/static/media/logo-q100.bac31f50de7b41338e6c.webp",
+      "type": "brand",
+      "bytes": 6634
+    },
+    {
+      "file": "integraciones/shipit.png",
+      "source": "https://www.shipit.cl/hubfs/logo.png",
+      "type": "brand",
+      "bytes": 1968
+    },
+    {
+      "file": "integraciones/google.svg",
+      "source": "https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg",
+      "type": "brand",
+      "bytes": 1660
+    },
+    {
+      "file": "integraciones/microsoft.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
+      "type": "brand",
+      "bytes": 272
+    },
+    {
+      "file": "integraciones/buk.svg",
+      "source": "https://www.buk.cl/hubfs/buk-accent.svg",
+      "bytes": 2289
+    },
+    {
+      "file": "integraciones/sap.svg",
+      "source": "https://cdn.simpleicons.org/sap/0FAAFF",
+      "type": "brand",
+      "bytes": 1080,
+      "displayNote": "viewBox ajustado al contorno original para eliminar el espacio vacío."
+    },
+    {
+      "file": "integraciones/shopify.svg",
+      "source": "https://cdn.simpleicons.org/shopify/7AB55C",
+      "type": "brand",
+      "bytes": 1249
+    },
+    {
+      "file": "integraciones/woocommerce.svg",
+      "source": "https://cdn.simpleicons.org/woocommerce/96588A",
+      "type": "brand",
+      "bytes": 3665,
+      "displayNote": "viewBox ajustado al contorno original para eliminar el espacio vacío."
+    },
+    {
+      "file": "integraciones/hubspot.svg",
+      "source": "https://cdn.simpleicons.org/hubspot/FF7A59",
+      "type": "brand",
+      "bytes": 678
+    },
+    {
+      "file": "integraciones/whatsapp.svg",
+      "source": "https://cdn.simpleicons.org/whatsapp/128C7E",
+      "type": "brand",
+      "bytes": 1231
+    }
+  ]
+}

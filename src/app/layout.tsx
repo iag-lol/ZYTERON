@@ -1,6 +1,6 @@
+import { PublicWebVitals } from "@/components/analytics/public-web-vitals";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { analyticsConfig } from "@/config/analytics";
@@ -123,37 +123,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="es-CL"
-      className={cn(geistSans.variable, geistMono.variable, "antialiased h-full")}
-    >
+    <html lang="es-CL" className={cn(geistSans.variable, geistMono.variable, "h-full antialiased")}>
       <head>
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="" />
       </head>
       <body className="min-h-full bg-white text-slate-900">
         <GoogleAdsTag />
-        <Script id="gtm-base" strategy="afterInteractive">
-          {`
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','${analyticsConfig.googleTagManagerId}');
-          `}
-        </Script>
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${analyticsConfig.googleTagManagerId}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
         <TooltipProvider>
           <IconSprite />
           <JsonLd id="zyteron-organization-schema" data={buildOrganizationGraph()} />
           <WebVisitTracker />
           <ConversionEventTracker />
+          <PublicWebVitals />
           <PwaRegister />
           <AppShell header={<SiteHeader />} footer={<SiteFooter />}>
             {children}

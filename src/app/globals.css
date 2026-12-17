@@ -8,19 +8,13 @@
       height: 0;
     }
     to {
-      height: var(
-        --radix-accordion-content-height,
-        var(--accordion-panel-height, auto)
-      );
+      height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
     }
   }
 
   @keyframes accordion-up {
     from {
-      height: var(
-        --radix-accordion-content-height,
-        var(--accordion-panel-height, auto)
-      );
+      height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
     }
     to {
       height: 0;
@@ -186,6 +180,13 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #1e40af;
   --sidebar-ring: #0ea5e9;
+
+  /* Movimiento: una sola familia de curvas y duraciones para todo el sitio. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 520ms;
 }
 
 @layer base {
@@ -196,33 +197,84 @@
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
   }
   html {
     @apply font-sans;
     scroll-behavior: smooth;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  /* Transición por defecto para elementos interactivos. Especificidad cero
+     (:where) para que cualquier utilidad transition-* de Tailwind prevalezca. */
+  :where(a, button, summary, [role="button"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+  }
+  :where(a, button) :where(svg.lucide-arrow-right, svg.lucide-arrow-up-right) {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  :where(a, button):hover :where(svg.lucide-arrow-right) {
+    transform: translateX(3px);
+  }
+  :where(a, button):hover :where(svg.lucide-arrow-up-right) {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* ── Animations ── */
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes shimmer-slide {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-float {
@@ -268,6 +320,202 @@
   transform: translateY(22px);
 }
 
+/* ── Reveal automático (MotionObserver) ──
+   Igual que .reveal: el estado oculto sólo existe si el JS lo aplica.
+   Usa `translate` (no `transform`) para no pisar hovers que usan transform. */
+.mo-hidden {
+  opacity: 0;
+  translate: 0 18px;
+}
+
+.mo-in {
+  transition:
+    opacity 640ms var(--ease-out),
+    translate 760ms var(--ease-out);
+  transition-delay: var(--mo-delay, 0ms);
+}
+
+/* ── Entrada del hero (sólo CSS, una vez por carga de página) ── */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    translate: 0 24px;
+    scale: 0.985;
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.hero-in {
+  animation: hero-rise 620ms var(--ease-out) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+/* El visual del hero no se desvanece (puede ser el LCP): sólo se asienta. */
+.hero-settle {
+  animation: hero-settle 900ms var(--ease-out) both;
+}
+
+/* ── Transiciones entre páginas (React ViewTransition) ── */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: vt-fade-out 140ms var(--ease-in-out) both;
+}
+
+::view-transition-new(.page-in) {
+  animation: vt-rise-in 380ms var(--ease-out) 90ms both;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .mo-hidden {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* ── Encabezado ── */
+.site-header {
+  transition:
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.site-header[data-scrolled="true"] {
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.14);
+}
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.35rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 320ms var(--ease-out);
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.menu-enter {
+  animation: menu-drop 260ms var(--ease-out) both;
+}
+
+.menu-enter > * {
+  animation: menu-drop 320ms var(--ease-out) both;
+}
+
+.menu-enter > *:nth-child(n + 2) {
+  animation-delay: 20ms;
+}
+.menu-enter > *:nth-child(n + 4) {
+  animation-delay: 40ms;
+}
+.menu-enter > *:nth-child(n + 6) {
+  animation-delay: 60ms;
+}
+.menu-enter > *:nth-child(n + 8) {
+  animation-delay: 80ms;
+}
+.menu-enter > *:nth-child(n + 10) {
+  animation-delay: 100ms;
+}
+
+/* ── Botones: respuesta táctil sobria ── */
+.press {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.press:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ── Imagen con zoom lento dentro de tarjeta (requiere .group en el padre) ── */
+.media-zoom {
+  transition: transform 900ms var(--ease-out);
+}
+
+.group:hover .media-zoom {
+  transform: scale(1.035);
+}
+
 /* ── Barra de progreso de scroll ── */
 .scroll-progress {
   position: fixed;
@@ -310,8 +558,12 @@
 }
 
 @keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* ── FAQ acordeón (details/summary nativo) ── */
@@ -384,13 +636,12 @@
 }
 
 /* ── Background patterns ── */
+/* Superficie de cabecera: tono papel frío y una sola línea base. Sin
+   cuadrícula ni resplandor (recursos que hoy delatan una plantilla). */
 .bg-hero-pattern {
-  background-color: #f0f7ff;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.15) 0%, transparent 70%),
-    linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-color: #f4f7fb;
+  background-image: linear-gradient(180deg, #f7f9fc 0%, #f1f4f9 100%);
+  box-shadow: inset 0 -1px 0 #e2e8f0;
 }
 
 .bg-dot-light {
@@ -410,21 +661,31 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(30, 64, 175, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 360ms var(--ease-out),
+    box-shadow 360ms var(--ease-out),
+    border-color 240ms var(--ease-out);
 }
 
 .card-premium:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 12px 32px rgba(30, 64, 175, 0.1);
-  border-color: #bfdbfe;
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 28px -16px rgba(15, 23, 42, 0.22);
+  border-color: #cbd5e1;
+}
+
+/* Las tarjetas de acordeón no deben "saltar" al pasar el cursor. */
+details.card-premium:hover {
+  transform: none;
 }
 
 .card-featured {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  background: #13244a;
   border: none;
   border-radius: 1rem;
-  box-shadow: 0 8px 32px rgba(30, 58, 138, 0.35);
+  box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.55);
 }
 
 /* ── Contenido del blog renderizado desde Markdown (artículos de BD) ── */
@@ -457,16 +718,24 @@
   flex-direction: column;
   gap: 0.4rem;
 }
-.blog-content ul { list-style: disc; }
-.blog-content ol { list-style: decimal; }
+.blog-content ul {
+  list-style: disc;
+}
+.blog-content ol {
+  list-style: decimal;
+}
 .blog-content a {
   color: #1d4ed8;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.blog-content a:hover { color: #1e3a8a; }
-.blog-content strong { color: #0f172a; }
+.blog-content a:hover {
+  color: #1e3a8a;
+}
+.blog-content strong {
+  color: #0f172a;
+}
 .blog-content blockquote {
   margin: 1rem 0;
   border-left: 3px solid #bfdbfe;
@@ -489,13 +758,19 @@
 
 /* ── Buttons ── */
 .btn-primary-glow {
-  box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
-  transition: box-shadow 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition:
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn-primary-glow:hover {
-  box-shadow: 0 6px 25px rgba(30, 64, 175, 0.45);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.45);
+}
+
+.btn-primary-glow:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 /* ── Section styles ── */
@@ -504,7 +779,7 @@
 }
 
 .section-blue {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 60%, #0f4d9e 100%);
+  background: #13244a;
 }
 
 .section-divider {
@@ -530,18 +805,29 @@
 }
 
 /* ── Hero badge ── */
+/* Etiqueta editorial: texto con tracking y una marca lateral, en vez de la
+   píldora azul con borde. */
 .badge-blue {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 9999px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  padding: 0.375rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #1e40af;
-  letter-spacing: 0.05em;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  padding: 0 0 0 0.75rem;
+  box-shadow: inset 2px 0 0 #1d4ed8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* La marca lateral sustituye el punto y el icono decorativos. */
+.badge-blue svg,
+.badge-blue > span:empty {
+  display: none;
 }
 
 /* ── Stats ── */
@@ -551,7 +837,8 @@
   border-radius: 0.75rem;
   padding: 1.25rem;
   text-align: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Service icon ── */
@@ -595,7 +882,9 @@
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.04),
     0 8px 32px rgba(30, 58, 138, 0.05);
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .portal-card-premium:hover {
@@ -622,33 +911,65 @@
 
 /* ── Portal Animations ── */
 @keyframes pulse-badge {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
 }
 
 @keyframes glow-ring {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
-  50% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
+  }
 }
 
 @keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(16px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes slide-in-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes progress-fill {
-  from { stroke-dashoffset: var(--progress-circumference, 251); }
-  to { stroke-dashoffset: var(--progress-offset, 0); }
+  from {
+    stroke-dashoffset: var(--progress-circumference, 251);
+  }
+  to {
+    stroke-dashoffset: var(--progress-offset, 0);
+  }
 }
 
 @keyframes notification-enter {
-  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .animate-pulse-badge {
@@ -714,4 +1035,18 @@
   background: #ffffff;
   position: relative;
   z-index: 1;
+}
+
+/* El teclado y los campos de captura tienen prioridad sobre el lanzador. */
+body:has(input:focus, textarea:focus, select:focus) .zyteron-chat-launcher {
+  visibility: hidden;
+}
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }

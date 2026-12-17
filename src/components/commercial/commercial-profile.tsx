@@ -61,7 +61,15 @@ type AuditEntry = {
   created_at: string;
 };
 
-export function CommercialProfile({ user, audit }: { user: ProfileUser; audit: AuditEntry[] }) {
+export function CommercialProfile({
+  user,
+  audit,
+  verified,
+}: {
+  user: ProfileUser;
+  audit: AuditEntry[];
+  verified: { identity: boolean; bank: boolean };
+}) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [savingPersonal, setSavingPersonal] = useState(false);
@@ -150,7 +158,21 @@ export function CommercialProfile({ user, audit }: { user: ProfileUser; audit: A
           {user.must_change_password && (
             <Pill label="Debes cambiar tu contraseña" cls="bg-amber-50 text-amber-700 ring-amber-200" />
           )}
+          <Pill
+            label={verified.identity ? "Identidad verificada" : "Identidad por verificar"}
+            cls={verified.identity ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-amber-50 text-amber-700 ring-amber-200"}
+          />
+          <Pill
+            label={verified.bank ? "Cuenta bancaria verificada" : "Cuenta bancaria por verificar"}
+            cls={verified.bank ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-amber-50 text-amber-700 ring-amber-200"}
+          />
         </div>
+        {!(verified.identity && verified.bank) && (
+          <p className="mt-2 text-[11px] leading-4 text-slate-500">
+            Zyteron verifica tu identidad y tu cuenta bancaria antes de transferir una liquidación. Completa todos tus
+            datos y, si cambias la cuenta, se volverá a verificar.
+          </p>
+        )}
         <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <DataItem label="Nombre" value={user.name} />
           <DataItem label="RUT" value={user.rut} mono />

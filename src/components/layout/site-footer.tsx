@@ -57,7 +57,7 @@ const footerColumns = [
 export function SiteFooter() {
   return (
     <footer className="bg-slate-950 text-white">
-      <div className="border-b border-blue-900/50 bg-gradient-to-r from-blue-900 to-blue-800">
+      <div className="border-b border-white/10 bg-[#13244a]">
         <Container className="flex flex-col items-center gap-4 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
             <p className="text-base font-bold text-white">Cotización formal para tu negocio</p>
@@ -69,7 +69,7 @@ export function SiteFooter() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex shrink-0 items-center gap-2 rounded-xl bg-[#25d366] px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-[#20b858] hover:shadow-lg hover:shadow-[#25d366]/30"
+            className="flex shrink-0 items-center gap-2 press rounded-xl bg-[#25d366] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#20b858]"
           >
             <WhatsAppIcon className="h-5 w-5 text-white" />
             Hablar por WhatsApp

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, AtSign, Building2, MapPin, Sparkles, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, AtSign, Building2, MapPin, Store } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { getPublishedScholarshipProfiles } from "@/lib/becas/public-profiles";
 import { createPageMetadata } from "@/lib/seo";
@@ -70,17 +70,9 @@ export default async function VitrinaPage() {
   const profiles: Profile[] = await getPublishedScholarshipProfiles();
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#f8fbff_0%,#ffffff_28%,#f8fafc_100%)]">
+    <main className="min-h-screen bg-white">
       {/* Hero */}
       <section className="relative overflow-hidden pb-16 pt-20">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-blue-200/60 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-cyan-100 blur-3xl"
-        />
 
         <Container className="relative text-center">
           <Link
@@ -92,16 +84,14 @@ export default async function VitrinaPage() {
           </Link>
 
           <div className="mb-4 flex items-center justify-center gap-2">
-            <Sparkles className="h-5 w-5 text-blue-700" />
             <span className="text-sm font-bold uppercase tracking-widest text-blue-700">
               Vitrina oficial
             </span>
-            <Sparkles className="h-5 w-5 text-blue-700" />
           </div>
 
           <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
             Emprendimientos{" "}
-            <span className="bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
+            <span className="text-blue-700">
               que buscan crecer
             </span>
           </h1>

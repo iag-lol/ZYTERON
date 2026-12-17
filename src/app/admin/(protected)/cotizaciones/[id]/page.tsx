@@ -1,3 +1,4 @@
+import { OpportunityQualification } from "@/components/commercial/opportunity-qualification";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -31,6 +32,7 @@ import {
 } from "@/lib/quote-requests";
 
 type Params = {
+  searchParams: Promise<{ funnel_saved?: string; funnel_error?: string }>;
   params: Promise<{ id: string }>;
 };
 
@@ -43,8 +45,9 @@ function infoRow(label: string, value?: string | null) {
   );
 }
 
-export default async function CotizacionDetallePage({ params }: Params) {
+export default async function CotizacionDetallePage({ params, searchParams }: Params) {
   const { id } = await params;
+  const feedback = await searchParams;
   const [quote, workOrder] = await Promise.all([getQuoteById(id), getWorkOrderByQuoteId(id)]);
 
   if (!quote) {
@@ -74,6 +77,16 @@ export default async function CotizacionDetallePage({ params }: Params) {
 
   return (
     <div className="space-y-8">
+      {feedback.funnel_saved && (
+        <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">
+          Registro comercial guardado.
+        </p>
+      )}
+      {feedback.funnel_error && (
+        <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">
+          No se pudo guardar. Verifica los criterios y vuelve a intentar.
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <Link
@@ -321,6 +334,9 @@ export default async function CotizacionDetallePage({ params }: Params) {
         )}
 
         <aside className="space-y-6">
+          {isRequestQuote && (
+            <OpportunityQualification id={quote.id} funnel={quote.meta.commercialFunnel || {}} />
+          )}
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-base font-bold text-slate-900">Cliente</h2>
             <div className="mt-4 space-y-4">

@@ -1,4 +1,7 @@
+import { parseCommercialFunnel, type CommercialFunnel } from "@/lib/commercial/funnel";
 export type ContactLeadDetails = {
+  commercialFunnel?: CommercialFunnel;
+  notificationStatus?: "pending" | "sent" | "failed";
   company?: string;
   service?: string;
   brief?: string;
@@ -42,6 +45,8 @@ function cleanText(value?: string | null) {
 
 export function serializeContactLeadDetails(details: ContactLeadDetails) {
   const payload = {
+    commercialFunnel: details.commercialFunnel,
+    notificationStatus: details.notificationStatus,
     company: cleanText(details.company) || undefined,
     service: cleanText(details.service) || undefined,
     brief: cleanText(details.brief) || undefined,
@@ -101,6 +106,10 @@ export function parseContactLeadDetails(message?: string | null): ParsedContactL
   try {
     const parsed = JSON.parse(raw.slice(CONTACT_LEAD_PREFIX.length)) as ContactLeadDetails;
     return {
+      commercialFunnel: parseCommercialFunnel(parsed.commercialFunnel),
+      notificationStatus: ["pending", "sent", "failed"].includes(parsed.notificationStatus || "")
+        ? parsed.notificationStatus
+        : undefined,
       company: cleanText(parsed.company) || undefined,
       service: cleanText(parsed.service) || undefined,
       brief: cleanText(parsed.brief) || undefined,

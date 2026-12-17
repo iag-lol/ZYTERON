@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+import { isDuplicateRecord, submissionRecordId } from "@/lib/commercial/submission-receipt";
 import { createClient } from "@supabase/supabase-js";
 import { serializeContactLeadDetails } from "@/lib/admin/contact-lead";
 import { insertRow, updateRowsWithFallback } from "@/lib/admin/repository";
@@ -13,7 +13,6 @@ import {
   buildQuoteRequestMeta,
   buildQuoteRequestSummary,
   budgetRangeToEstimate,
-  generateQuoteCode,
   quoteRequestSchema,
   serializeQuoteRequestMeta,
   type QuoteRequestMeta,
@@ -44,7 +43,8 @@ declare global {
 }
 
 const rateLimitStore = globalThis.zyteronQuoteRequestRateLimit ?? new Map<string, RateLimitEntry>();
-const idempotencyStore = globalThis.zyteronQuoteRequestIdempotency ?? new Map<string, IdempotencyEntry>();
+const idempotencyStore =
+  globalThis.zyteronQuoteRequestIdempotency ?? new Map<string, IdempotencyEntry>();
 globalThis.zyteronQuoteRequestRateLimit = rateLimitStore;
 globalThis.zyteronQuoteRequestIdempotency = idempotencyStore;
 
@@ -148,6 +148,7 @@ async function insertQuoteWithFallback(payload: {
     await insertRow("Quote", payload, "id");
     return payload.id;
   } catch (error) {
+    if (isDuplicateRecord(error)) throw error;
     if (isRlsInsertError(error)) {
       try {
         const supabase = createSupabaseAnonServerClient();
@@ -200,6 +201,7 @@ async function insertLeadWithFallback(payload: {
     await insertRow("Lead", payload, "id");
     return payload.id;
   } catch (error) {
+    if (isDuplicateRecord(error)) throw error;
     if (isRlsInsertError(error)) {
       try {
         const supabase = createSupabaseAnonServerClient();
@@ -237,7 +239,11 @@ async function insertLeadWithFallback(payload: {
 
 async function persistMeta(quoteId: string, meta: QuoteRequestMeta) {
   try {
-    await updateRowsWithFallback("Quote", { message: serializeQuoteRequestMeta(meta) }, { id: quoteId });
+    await updateRowsWithFallback(
+      "Quote",
+      { message: serializeQuoteRequestMeta(meta) },
+      { id: quoteId },
+    );
     return;
   } catch (error) {
     console.error("[quote-request] supabase meta update failed, using prisma:", error);
@@ -348,7 +354,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const idempotencyKey = data.clientSubmissionId.trim();
+    const idempotencyKey = submissionRecordId("quote", data.clientSubmissionId, data);
     const existing = idempotencyStore.get(idempotencyKey);
     if (existing) {
       return NextResponse.json(existing.response);
@@ -370,8 +376,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const quoteId = randomUUID();
-    const quoteCode = await generateQuoteCode();
+    const quoteId = submissionRecordId("quote", data.clientSubmissionId, data);
+    const quoteCode = `ZYT-${quoteId.slice(0, 8).toUpperCase()}`;
     const submittedAt = new Date().toISOString();
     const submittedFrom = req.headers.get("referer") || undefined;
     let meta = buildQuoteRequestMeta({
@@ -383,23 +389,33 @@ export async function POST(req: Request) {
 
     const estimatedValue = budgetRangeToEstimate(data.budgetRange);
 
-    await insertQuoteWithFallback({
-      id: quoteId,
-      name: data.contactName.trim(),
-      email: data.contactEmail.trim(),
-      phone: meta.contactWhatsappE164 || data.contactWhatsapp.trim(),
-      company: (data.contactCompany || data.businessName).trim(),
-      message: serializeQuoteRequestMeta(meta),
-      subtotal: estimatedValue,
-      discount: 0,
-      total: estimatedValue,
-      status: "PENDING",
-      createdAt: submittedAt,
-    });
+    try {
+      await insertQuoteWithFallback({
+        id: quoteId,
+        name: data.contactName.trim(),
+        email: data.contactEmail.trim(),
+        phone: meta.contactWhatsappE164 || data.contactWhatsapp.trim(),
+        company: (data.contactCompany || data.businessName).trim(),
+        message: serializeQuoteRequestMeta(meta),
+        subtotal: estimatedValue,
+        discount: 0,
+        total: estimatedValue,
+        status: "PENDING",
+        createdAt: submittedAt,
+      });
+    } catch (error) {
+      if (!isDuplicateRecord(error)) throw error;
+      return NextResponse.json({
+        ok: true,
+        reference: quoteCode,
+        quoteId,
+        whatsappUrl: QUOTE_REQUEST_WHATSAPP_PUBLIC,
+      });
+    }
 
     try {
       await insertLeadWithFallback({
-        id: randomUUID(),
+        id: submissionRecordId("quote-lead", data.clientSubmissionId, data),
         name: data.contactName.trim(),
         email: data.contactEmail.trim(),
         phone: normalizeOptional(meta.contactWhatsappE164 || data.contactWhatsapp.trim()),
@@ -489,7 +505,9 @@ export async function POST(req: Request) {
     }
 
     try {
-      const whatsappResult = await sendAdminWhatsappNotification(buildAdminWhatsappMessage(meta, quoteId));
+      const whatsappResult = await sendAdminWhatsappNotification(
+        buildAdminWhatsappMessage(meta, quoteId),
+      );
       if (whatsappResult.sent) {
         meta = {
           ...meta,
@@ -503,7 +521,10 @@ export async function POST(req: Request) {
             whatsappStatus: "failed",
           },
           "whatsapp",
-          whatsappResult.failed?.map((item) => item.error).filter(Boolean).join(" | ") ||
+          whatsappResult.failed
+            ?.map((item) => item.error)
+            .filter(Boolean)
+            .join(" | ") ||
             whatsappResult.reason ||
             "No se pudo enviar el aviso por WhatsApp.",
         );
@@ -516,7 +537,9 @@ export async function POST(req: Request) {
           whatsappStatus: "failed",
         },
         "whatsapp",
-        whatsappError instanceof Error ? whatsappError.message : "No se pudo enviar el aviso por WhatsApp.",
+        whatsappError instanceof Error
+          ? whatsappError.message
+          : "No se pudo enviar el aviso por WhatsApp.",
       );
       try {
         await persistMeta(quoteId, meta);

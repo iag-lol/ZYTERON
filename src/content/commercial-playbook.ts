@@ -198,21 +198,21 @@ export const salesProcess: Array<{ step: number; title: string; detail: string; 
     step: 4,
     title: "Propuesta formal",
     detail:
-      "Zyteron prepara la cotización con alcance escrito, exclusiones, plazo y forma de pago. El ejecutivo la presenta y resuelve dudas.",
-    owner: "Zyteron + Ejecutivo",
+      "El ejecutivo arma la cotización en el portal con los precios oficiales y la envía a validación. Zyteron revisa precios y alcance y emite la cotización oficial en PDF; solo entonces el ejecutivo la presenta y resuelve dudas.",
+    owner: "Ejecutivo + Zyteron",
   },
   {
     step: 5,
     title: "Negociación y cierre",
     detail:
-      "Se acuerdan ajustes de alcance. Cualquier cambio de precio o plazo requiere confirmación previa de administración.",
+      "Se acuerdan ajustes de alcance. Cualquier cambio de precio o plazo requiere confirmación previa de administración. Cuando el cliente decide comprar, el ejecutivo lo informa con el botón “El cliente decidió comprar” y la venta pasa a control de Zyteron.",
     owner: "Ejecutivo",
   },
   {
     step: 6,
-    title: "Ejecución y comisión",
+    title: "Cobro, validación y comisión",
     detail:
-      "Con el proyecto adjudicado y pagado, la comisión se registra, se aprueba y se incluye en la liquidación mensual.",
+      "Administración (jefatura de ventas y gerencia) coordina el pago con el cliente y valida cada pago recibido. Con cada pago validado se aprueba la comisión del ejecutivo, que entra en la liquidación mensual.",
     owner: "Zyteron",
   },
 ];
@@ -310,7 +310,7 @@ export const executiveFaq: Array<{ question: string; answer: string }> = [
   {
     question: "¿Cuándo se genera mi comisión?",
     answer:
-      "Cuando un registro clasificado como potencial o aceptado se convierte en proyecto adjudicado y el cliente paga. Si el proyecto se cobra por etapas, la comisión se libera en la misma proporción.",
+      "Tu comisión estándar es del 15% sobre el neto (sin IVA). Se aprueba cuando administración valida el pago del cliente: si el proyecto se cobra por etapas, se libera en la misma proporción en que el cliente paga cada una.",
   },
   {
     question: "¿Cómo y cuándo me pagan?",
@@ -325,7 +325,12 @@ export const executiveFaq: Array<{ question: string; answer: string }> = [
   {
     question: "¿Puedo cotizar por mi cuenta?",
     answer:
-      "Puedes orientar con los valores publicados, que son referenciales y sin IVA. La cotización formal, con alcance y plazo, siempre la emite Zyteron.",
+      "Sí, desde Cotizaciones: eliges servicios del catálogo con los precios oficiales y la envías a validación. Zyteron revisa y emite la cotización oficial en PDF; hasta entonces solo puedes orientar con los valores publicados, que son referenciales y sin IVA.",
+  },
+  {
+    question: "¿Qué pasa cuando el cliente decide comprar?",
+    answer:
+      "Informas la compra en Cotizaciones. Desde ese momento la venta queda en control de Zyteron: tú acompañas al cliente, pero no cobras ni cambias condiciones. Administración valida los pagos y libera tu comisión.",
   },
   {
     question: "¿Qué hago si el cliente pide algo que no hacemos?",

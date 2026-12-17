@@ -22,17 +22,12 @@ export function PortalAccessLink({
       href={PORTAL_CLIENTES_URL}
       onClick={onClick}
       className={cn(
-        "group relative inline-flex items-center overflow-hidden rounded-lg border font-semibold transition-all duration-200",
-        "border-blue-400/25 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white",
-        "shadow-md shadow-blue-950/25 hover:border-blue-300/40 hover:shadow-lg hover:shadow-blue-900/35",
+        "press relative inline-flex items-center rounded-lg border font-semibold",
+        "border-slate-900 bg-slate-900 text-white hover:border-slate-700 hover:bg-slate-800",
         size === "sm" ? "gap-1.5 px-3 py-1.5 text-xs" : "gap-2 px-3.5 py-2 text-sm",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,transparent_20%,rgba(96,165,250,0.18)_50%,transparent_80%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
       <ShieldCheck
         className={cn("relative shrink-0 text-blue-200", size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4")}
       />

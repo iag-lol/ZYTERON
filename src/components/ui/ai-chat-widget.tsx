@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Loader2, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { Bot, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { siteConfig } from "@/config/site";
@@ -12,10 +12,7 @@ import {
   trackChatQualified,
 } from "@/lib/analytics/google-ads";
 import { HANDOFF_SIGNAL } from "@/lib/ai/handoff-signal";
-import {
-  ZYTERON_QUICK_PROMPTS,
-  ZYTERON_WELCOME_MESSAGE,
-} from "@/lib/ai/zyteron-knowledge";
+import { ZYTERON_QUICK_PROMPTS, ZYTERON_WELCOME_MESSAGE } from "@/lib/ai/zyteron-knowledge";
 
 const WHATSAPP_DIGITS = siteConfig.contact.phone.replace(/\D/g, "");
 
@@ -23,7 +20,6 @@ type ChatRole = "user" | "assistant";
 type ChatMessage = { id: string; role: ChatRole; content: string };
 
 const STORAGE_KEY = "zyteron_chat_history_v1";
-const TEASER_DISMISSED_KEY = "zyteron_chat_teaser_dismissed_v1";
 
 function makeId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -35,7 +31,6 @@ function welcomeMessage(): ChatMessage {
 
 export function AiChatWidget() {
   const [open, setOpen] = useState(false);
-  const [showTeaser, setShowTeaser] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage()]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -70,25 +65,6 @@ export function AiChatWidget() {
     }
   }, [messages]);
 
-  // Burbuja proactiva SIEMPRE visible (aparece de inmediato) mientras el chat
-  // esté cerrado, salvo que el visitante la cierre manualmente en la sesión.
-  useEffect(() => {
-    if (open) {
-      setShowTeaser(false);
-      return;
-    }
-    let dismissed = false;
-    try {
-      dismissed = sessionStorage.getItem(TEASER_DISMISSED_KEY) === "1";
-    } catch {
-      /* noop */
-    }
-    if (dismissed) return;
-    // Pequeño retraso mínimo solo para el montaje del cliente.
-    const timer = setTimeout(() => setShowTeaser(true), 300);
-    return () => clearTimeout(timer);
-  }, [open]);
-
   // Auto-scroll al final.
   useEffect(() => {
     const el = scrollRef.current;
@@ -103,21 +79,11 @@ export function AiChatWidget() {
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [input, open]);
 
-  const dismissTeaser = useCallback(() => {
-    setShowTeaser(false);
-    try {
-      sessionStorage.setItem(TEASER_DISMISSED_KEY, "1");
-    } catch {
-      /* noop */
-    }
-  }, []);
-
   const openPanel = useCallback(() => {
     setOpen(true);
-    dismissTeaser();
     trackChatOpen({ page_path: window.location.pathname });
     setTimeout(() => inputRef.current?.focus(), 120);
-  }, [dismissTeaser]);
+  }, []);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -269,11 +235,14 @@ export function AiChatWidget() {
       {open && (
         <div
           role="dialog"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
           aria-label="Asistente virtual de Zyteron"
-          className="fixed inset-x-3 bottom-3 z-50 flex h-[70vh] max-h-[620px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[600px] sm:w-[400px]"
+          className="fixed inset-x-3 bottom-3 z-50 flex h-[70dvh] max-h-[620px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[600px] sm:w-[400px]"
         >
           {/* Encabezado */}
-          <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-blue-700 to-blue-600 px-4 py-3 text-white">
+          <header className="flex items-center justify-between gap-3 bg-[#13244a] px-4 py-3 text-white">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                 <Bot className="h-5 w-5" aria-hidden="true" />
@@ -282,7 +251,7 @@ export function AiChatWidget() {
                 <p className="text-sm font-semibold">Zara · Asistente Zyteron</p>
                 <span className="flex items-center gap-1.5 text-[11px] text-blue-100">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  En línea ahora
+                  Asistente virtual
                 </span>
               </div>
             </div>
@@ -325,10 +294,7 @@ export function AiChatWidget() {
           </div>
 
           {/* Entrada */}
-          <form
-            onSubmit={handleSubmit}
-            className="border-t border-slate-200 bg-white px-3 py-3"
-          >
+          <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-white px-3 py-3">
             <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
               <textarea
                 ref={inputRef}
@@ -375,56 +341,6 @@ export function AiChatWidget() {
         </div>
       )}
 
-      {/* Burbuja proactiva (siempre visible mientras el chat esté cerrado) */}
-      {!open && showTeaser && (
-        <div className="fixed bottom-[92px] right-4 z-40 w-[300px] max-w-[calc(100vw-2rem)] sm:bottom-28 sm:right-6 sm:w-[330px]">
-          <button
-            type="button"
-            onClick={openPanel}
-            className="group relative block w-full rounded-2xl rounded-br-md border border-slate-200 bg-white p-4 text-left shadow-2xl shadow-slate-900/15 transition-transform hover:scale-[1.01]"
-          >
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label="Cerrar mensaje"
-              onClick={(e) => {
-                e.stopPropagation();
-                dismissTeaser();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  dismissTeaser();
-                }
-              }}
-              className="absolute -right-2.5 -top-2.5 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm transition-colors hover:text-slate-700"
-            >
-              <X className="h-3.5 w-3.5" />
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
-                <Bot className="h-5 w-5" />
-              </span>
-              <span className="flex items-center gap-1.5 text-[13px] font-bold text-blue-700">
-                <Sparkles className="h-4 w-4" />
-                Zara · Asistente Zyteron
-              </span>
-            </span>
-            <span className="mt-2.5 block text-[15px] font-semibold leading-snug text-slate-800">
-              Hola, ¿en qué te puedo ayudar hoy?
-            </span>
-            <span className="mt-1 block text-[13px] leading-snug text-slate-500">
-              Cuéntame tu proyecto y te oriento con planes y precios al instante.
-            </span>
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-[12px] font-semibold text-white">
-              <MessageCircle className="h-3.5 w-3.5" />
-              Conversar ahora
-            </span>
-          </button>
-        </div>
-      )}
-
       {/* Botón lanzador */}
       {!open && (
         <button
@@ -432,14 +348,14 @@ export function AiChatWidget() {
           onClick={openPanel}
           aria-label="Abrir asistente virtual"
           className={cn(
-            "fixed bottom-5 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full",
+            "zyteron-chat-launcher fixed right-4 bottom-5 z-40 flex h-14 w-14 items-center justify-center rounded-full",
             "bg-blue-600 text-white shadow-lg shadow-blue-600/30 transition-all duration-200",
-            "hover:scale-105 hover:bg-blue-700 sm:bottom-6 sm:right-6",
+            "hover:scale-105 hover:bg-blue-700 sm:right-6 sm:bottom-6",
           )}
         >
           <MessageCircle className="h-6 w-6" />
-          <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+          <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
             <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
           </span>
         </button>
@@ -459,7 +375,7 @@ function MessageBubble({ role, content }: { role: ChatRole; content: string }) {
       )}
       <div
         className={cn(
-          "max-w-[78%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed",
+          "max-w-[78%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap",
           isUser
             ? "rounded-br-sm bg-blue-600 text-white"
             : "rounded-bl-sm border border-slate-200 bg-white text-slate-700",

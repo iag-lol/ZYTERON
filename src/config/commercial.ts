@@ -115,6 +115,80 @@ export const ACTIVITY_INFO: Record<string, { label: string; cls: string }> = {
   evaluation: { label: "Evaluación de Zyteron", cls: "bg-violet-100 text-violet-700" },
 };
 
+// -- Cotizaciones y ventas ---------------------------------------------------
+
+/**
+ * Comisión estándar de ejecutivos y freelancers: 15 % sobre el neto
+ * efectivamente pagado. Es el valor por defecto al crear un acceso; admin puede
+ * ajustarlo ficha por ficha.
+ */
+export const DEFAULT_COMMISSION_PCT = 15;
+
+export const QUOTE_STATUSES = [
+  "draft",
+  "pending_review",
+  "approved",
+  "rejected",
+  "client_accepted",
+  "paid",
+  "cancelled",
+] as const;
+export type CommercialQuoteStatus = (typeof QUOTE_STATUSES)[number];
+
+/** Estados en los que el ejecutivo todavía puede editar la cotización. */
+export const QUOTE_EDITABLE_STATUSES: readonly string[] = ["draft", "rejected"];
+
+/** Estados que Zyteron tiene bajo su control (ya no los mueve el ejecutivo). */
+export const QUOTE_ZYTERON_CONTROL_STATUSES: readonly string[] = ["client_accepted", "paid"];
+
+export const QUOTE_STATUS_INFO: Record<
+  string,
+  { label: string; cls: string; description: string; owner: "executive" | "zyteron" | "closed" }
+> = {
+  draft: {
+    label: "Borrador",
+    cls: "bg-slate-100 text-slate-700 ring-slate-200",
+    description: "Aún no se envía a Zyteron. Puedes editarla.",
+    owner: "executive",
+  },
+  pending_review: {
+    label: "En validación",
+    cls: "bg-amber-50 text-amber-700 ring-amber-200",
+    description: "Administración está validando precios y alcance.",
+    owner: "zyteron",
+  },
+  approved: {
+    label: "Validada",
+    cls: "bg-blue-50 text-blue-700 ring-blue-200",
+    description: "Cotización oficial lista para presentar al cliente.",
+    owner: "executive",
+  },
+  rejected: {
+    label: "Con observaciones",
+    cls: "bg-rose-50 text-rose-700 ring-rose-200",
+    description: "Zyteron pidió ajustes. Corrígela y vuelve a enviarla.",
+    owner: "executive",
+  },
+  client_accepted: {
+    label: "Cliente decidió comprar",
+    cls: "bg-violet-50 text-violet-700 ring-violet-200",
+    description: "Zyteron toma el control: coordina el pago y el inicio del proyecto.",
+    owner: "zyteron",
+  },
+  paid: {
+    label: "Pagada",
+    cls: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+    description: "Pago validado por administración. La comisión quedó aprobada.",
+    owner: "closed",
+  },
+  cancelled: {
+    label: "Anulada",
+    cls: "bg-slate-100 text-slate-500 ring-slate-200",
+    description: "El cliente no compró o la cotización se descartó.",
+    owner: "closed",
+  },
+};
+
 // -- Comisiones y liquidaciones ---------------------------------------------
 
 export const COMMISSION_STATUS_INFO: Record<

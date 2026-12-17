@@ -2,6 +2,7 @@ import { hash, compare } from "bcrypt";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sendAdminPushNotification } from "@/lib/notifications/admin-web-push";
 import { toSiiRut, isValidRut } from "@/lib/sii/rut";
+import { DEFAULT_COMMISSION_PCT } from "@/config/commercial";
 
 /**
  * Acceso (service role) a los usuarios comerciales (partners/ejecutivos/gestores).
@@ -176,7 +177,7 @@ export async function createCommercialUser(input: {
       role: input.role,
       password_hash,
       status: "active",
-      commission_pct: Number(input.commissionPct) || 0,
+      commission_pct: input.commissionPct === undefined ? DEFAULT_COMMISSION_PCT : Number(input.commissionPct) || 0,
       must_change_password: true,
       position: input.position?.trim() || null,
       contract_type: input.contractType?.trim() || null,

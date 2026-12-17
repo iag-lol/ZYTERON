@@ -261,7 +261,7 @@ export function GhostButton({
 }
 
 const FIELD_CLASS =
-  "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-400";
+  "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 sm:text-[13px] outline-none transition-colors focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-400";
 
 export function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (

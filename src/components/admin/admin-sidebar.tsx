@@ -93,6 +93,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: "/admin/clientes", label: "Clientes", icon: Users, color: "blue" },
       { href: "/admin/contactos", label: "Contactos", icon: Mail, color: "sky" },
+      { href: "/admin/medicion-web", label: "Embudo web", icon: BarChart3, color: "blue" },
       { href: "/admin/cotizaciones", label: "Cotizaciones", icon: FileText, color: "violet" },
       { href: "/admin/ventas", label: "Ventas", icon: ShoppingCart, color: "emerald" },
       {

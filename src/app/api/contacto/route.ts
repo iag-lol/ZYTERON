@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
+import { isDuplicateRecord, submissionRecordId } from "@/lib/commercial/submission-receipt";
+import { serviceLineFor } from "@/lib/commercial/request-context";
 import { createClient } from "@supabase/supabase-js";
-import { insertRow } from "@/lib/admin/repository";
-import { serializeContactLeadDetails } from "@/lib/admin/contact-lead";
+import { insertRow, updateRowsWithFallback } from "@/lib/admin/repository";
+import { parseContactLeadDetails, serializeContactLeadDetails } from "@/lib/admin/contact-lead";
 import { sendLeadAlertEmail } from "@/lib/notifications/lead-alert";
 import { registerWebLeadSafe } from "@/lib/sales-ai/web-leads";
 
@@ -23,14 +25,24 @@ const rateLimitStore = globalThis.zyteronContactRateLimit ?? new Map<string, Rat
 globalThis.zyteronContactRateLimit = rateLimitStore;
 
 const contactSchema = z.object({
+  clientSubmissionId: z.string().uuid().optional(),
   name: z.string().trim().min(2, "Ingresa tu nombre completo").max(120, "Nombre demasiado largo"),
   email: z.string().trim().email("Email inválido").max(160, "Email demasiado largo"),
   phone: z.string().trim().min(8, "Ingresa un teléfono válido").max(32, "Teléfono demasiado largo"),
   company: z.string().trim().max(140, "Empresa demasiado larga").optional().or(z.literal("")),
-  projectType: z.string().trim().min(2, "Selecciona tipo de proyecto").max(120, "Tipo de proyecto inválido"),
+  projectType: z
+    .string()
+    .trim()
+    .min(2, "Selecciona tipo de proyecto")
+    .max(120, "Tipo de proyecto inválido"),
   budget: z.string().trim().max(80, "Presupuesto demasiado largo").optional().or(z.literal("")),
   service: z.string().trim().max(500, "Servicio demasiado largo").optional().or(z.literal("")),
-  marketingSource: z.string().trim().max(600, "Origen comercial demasiado largo").optional().or(z.literal("")),
+  marketingSource: z
+    .string()
+    .trim()
+    .max(600, "Origen comercial demasiado largo")
+    .optional()
+    .or(z.literal("")),
   message: z
     .string()
     .trim()
@@ -68,7 +80,10 @@ function checkRateLimit(ip: string) {
   }
 
   if (previous.hits >= RATE_LIMIT_MAX_HITS) {
-    return { allowed: false, retryAfterSec: Math.ceil((RATE_LIMIT_WINDOW_MS - (now - previous.firstHitAt)) / 1000) };
+    return {
+      allowed: false,
+      retryAfterSec: Math.ceil((RATE_LIMIT_WINDOW_MS - (now - previous.firstHitAt)) / 1000),
+    };
   }
 
   previous.hits += 1;
@@ -182,13 +197,14 @@ export async function POST(req: Request) {
           headers: {
             "Retry-After": String(rateLimit.retryAfterSec ?? 60),
           },
-        }
+        },
       );
     }
 
     const referer = req.headers.get("referer") || undefined;
     const serviceSummary = data.service?.trim() || data.projectType;
     const detailLines = [
+      `Recorrido: ${serviceLineFor(data.projectType)}`,
       `Tipo de proyecto: ${data.projectType}`,
       `Presupuesto estimado: ${data.budget?.trim() || "No definido"}`,
       `Origen comercial: ${data.marketingSource?.trim() || "Acceso directo"}`,
@@ -197,6 +213,7 @@ export async function POST(req: Request) {
     ].join("\n");
 
     const leadMessage = serializeContactLeadDetails({
+      notificationStatus: "pending",
       company: data.company,
       service: serviceSummary,
       brief: detailLines,
@@ -205,21 +222,27 @@ export async function POST(req: Request) {
       budget: data.budget,
     });
 
-    const leadId = randomUUID();
+    const leadId = submissionRecordId("contact", data.clientSubmissionId || randomUUID(), data);
     const createdAt = new Date().toISOString();
-    await insertContactLeadWithFallback({
-      id: leadId,
-      name: data.name,
-      email: data.email,
-      phone: normalizeOptional(data.phone),
-      source: "CONTACTO_WEB",
-      message: leadMessage,
-      type: "CONTACT",
-      createdAt,
-    });
-
     try {
-      await sendLeadAlertEmail({
+      await insertContactLeadWithFallback({
+        id: leadId,
+        name: data.name,
+        email: data.email,
+        phone: normalizeOptional(data.phone),
+        source: "CONTACTO_WEB",
+        message: leadMessage,
+        type: "CONTACT",
+        createdAt,
+      });
+    } catch (error) {
+      if (!isDuplicateRecord(error)) throw error;
+      return NextResponse.json({ ok: true, leadId, reference: leadId.slice(0, 8).toUpperCase() });
+    }
+
+    let notificationStatus: "sent" | "failed" = "failed";
+    try {
+      const alertResult = await sendLeadAlertEmail({
         leadId,
         source: "CONTACTO_WEB",
         submittedAtIso: createdAt,
@@ -231,8 +254,24 @@ export async function POST(req: Request) {
         message: normalizeOptional(detailLines),
         submittedFrom: referer || null,
       });
+      notificationStatus = alertResult.sent ? "sent" : "failed";
     } catch (emailError) {
       console.error("[contact-form] lead alert email failed:", emailError);
+    }
+
+    try {
+      await updateRowsWithFallback(
+        "Lead",
+        {
+          message: serializeContactLeadDetails({
+            ...parseContactLeadDetails(leadMessage),
+            notificationStatus,
+          }),
+        },
+        { id: leadId },
+      );
+    } catch (statusError) {
+      console.error("[contact-form] notification status update failed:", statusError);
     }
 
     // Espejo en el CRM comercial. No bloquea ni altera la respuesta del formulario.
@@ -247,9 +286,12 @@ export async function POST(req: Request) {
       message: normalizeOptional(detailLines),
     });
 
-    return NextResponse.json({ ok: true, reference: leadId.slice(0, 8).toUpperCase() });
+    return NextResponse.json({ ok: true, leadId, reference: leadId.slice(0, 8).toUpperCase() });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "No se pudo enviar la solicitud.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[contact-form] save failed:", error);
+    return NextResponse.json(
+      { error: "No pudimos registrar tu solicitud. Conserva tus datos e intenta nuevamente." },
+      { status: 500 },
+    );
   }
 }

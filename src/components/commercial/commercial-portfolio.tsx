@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -649,19 +650,47 @@ function LeadDetailPanel({
         ) : (
           <div className="space-y-5 p-5">
             <LeadSummary lead={detail.lead} />
-            {showProgress ? (
-              <ProgressForm
-                lead={detail.lead}
-                onCancel={() => setShowProgress(false)}
-                onSaved={async () => {
-                  setShowProgress(false);
-                  await onSaved("Avance registrado en la bitácora.");
-                }}
-              />
+            {detail.lead.commercial_status === "won" ? (
+              <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
+                <p className="text-[13px] font-extrabold text-violet-900">Venta en control de Zyteron</p>
+                <p className="mt-1 text-[12px] leading-5 text-violet-800">
+                  El cliente decidió comprar. Administración coordina el pago y el inicio del proyecto; tu
+                  comisión se libera a medida que se validan los pagos.
+                </p>
+                <Link
+                  href="/portal-comercial/cotizaciones"
+                  className="mt-2 inline-flex text-[12px] font-bold text-violet-700 underline underline-offset-2"
+                >
+                  Ver el estado de la venta
+                </Link>
+              </div>
             ) : (
-              <PrimaryButton onClick={() => setShowProgress(true)} className="w-full py-3">
-                <Plus className="h-4 w-4" /> Informar nuevo avance
-              </PrimaryButton>
+              <>
+                {showProgress ? (
+                  <ProgressForm
+                    lead={detail.lead}
+                    onCancel={() => setShowProgress(false)}
+                    onSaved={async () => {
+                      setShowProgress(false);
+                      await onSaved("Avance registrado en la bitácora.");
+                    }}
+                  />
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <PrimaryButton onClick={() => setShowProgress(true)} className="w-full py-3">
+                      <Plus className="h-4 w-4" /> Informar nuevo avance
+                    </PrimaryButton>
+                    {detail.lead.commercial_status !== "lost" && (
+                      <Link
+                        href={`/portal-comercial/cotizaciones?lead=${detail.lead.id}`}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-3 text-[12.5px] font-bold text-blue-700 transition-colors hover:bg-blue-50"
+                      >
+                        <FileText className="h-4 w-4" /> Crear cotización
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </>
             )}
             <ActivityTimeline activities={detail.activities} />
           </div>
@@ -779,11 +808,13 @@ function ProgressForm({
           defaultValue={lead.commercial_status}
           required
         >
-          {Object.entries(PROGRESS_INFO).map(([value, item]) => (
-            <option key={value} value={value}>
-              {item.label}
-            </option>
-          ))}
+          {Object.entries(PROGRESS_INFO)
+            .filter(([value]) => value !== "won")
+            .map(([value, item]) => (
+              <option key={value} value={value}>
+                {item.label}
+              </option>
+            ))}
         </SelectField>
         <InputField label="Resultado breve" name="outcome" placeholder="Respondió, solicita reunión…" />
         <InputField

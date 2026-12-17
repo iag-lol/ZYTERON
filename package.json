@@ -13,7 +13,12 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "test:reception": "node --experimental-test-module-mocks --import tsx --test scripts/test-public-reception.mjs",
+    "test:public-ui": "node scripts/qa-public-site.mjs",
+    "test:quote-ui": "node scripts/qa-quote-journey.mjs",
+    "audit:public": "node scripts/audit-public-site.mjs",
+    "test:commercial": "node --experimental-test-module-mocks --import tsx --test scripts/test-commercial-funnel.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -26,6 +31,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "exceljs": "^4.4.0",
     "lucide-react": "^1.8.0",
     "next": "16.3.6",
     "next-auth": "^4.24.15",
@@ -40,10 +46,11 @@
     "tw-animate-css": "^1.4.0",
     "vaul": "^1.1.2",
     "web-push": "^3.6.7",
-    "exceljs": "^4.4.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcrypt": "^5.0.2",
     "@types/node": "^20",

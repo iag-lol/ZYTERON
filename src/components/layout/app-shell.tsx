@@ -1,7 +1,9 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
+import { MotionObserver } from "./motion-observer";
 
 // El asistente es un botón flotante: no hace falta para el primer pintado,
 // así que su código se descarga aparte y no pesa en la carga inicial.
@@ -27,11 +29,16 @@ export function AppShell({ children, header, footer }: AppShellProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       {header}
-      <div className="flex-1">{children}</div>
+      {/* La clave por ruta hace que cada navegación salga y entre con la
+          transición de vista; el encabezado queda anclado (site-header). */}
+      <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
+        <div className="flex-1">{children}</div>
+      </ViewTransition>
       {footer}
-      <AiChatWidget />
+      <MotionObserver />
+      {!/^\/(contacto|cotizador|becas-web-pyme)(\/|$)/.test(pathname) && <AiChatWidget />}
     </div>
   );
 }
