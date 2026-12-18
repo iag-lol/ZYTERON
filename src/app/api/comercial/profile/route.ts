@@ -4,6 +4,7 @@ import { getCommercialUserForApi } from "@/lib/commercial/session";
 import { recordAudit } from "@/lib/commercial/audit";
 import { changeOwnPassword, updateOwnProfile } from "@/lib/commercial/store";
 import { BANK_FIELDS, invalidateBankCheck } from "@/lib/commercial/checks";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +73,7 @@ export async function PATCH(req: Request) {
   const parsed = profileSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Datos inválidos." },
+      { error: zodMessageEs(parsed.error, "Datos inválidos.") },
       { status: 400 },
     );
   }
@@ -107,7 +108,7 @@ export async function POST(req: Request) {
   const parsed = passwordSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Datos inválidos." },
+      { error: zodMessageEs(parsed.error, "Datos inválidos.") },
       { status: 400 },
     );
   }

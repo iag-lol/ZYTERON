@@ -9,6 +9,7 @@ import {
 } from "@/lib/commercial/quotes";
 import { getCommercialUserForApi } from "@/lib/commercial/session";
 import { quoteInputSchema } from "../route";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const parsed = quoteInputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: zodMessageEs(parsed.error, "Datos inválidos.") }, { status: 400 });
   }
   const result = await saveQuoteForOwner(user, { ...parsed.data, leadId: parsed.data.leadId || null }, id);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });

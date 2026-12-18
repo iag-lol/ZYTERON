@@ -4,6 +4,7 @@ import { requirePortalAdminApiSession } from "@/lib/auth/portal-admin-api";
 import { recordAudit } from "@/lib/commercial/audit";
 import { previewPdf } from "@/lib/commercial/contracts";
 import { contractConfigSchema, normalizeConfig } from "../route";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: zodMessageEs(parsed.error, "Datos inválidos.") }, { status: 400 });
   }
 
   const result = await previewPdf(parsed.data.ownerId, normalizeConfig(parsed.data.config));

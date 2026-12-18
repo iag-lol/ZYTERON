@@ -3,6 +3,7 @@ import { z } from "zod";
 import { MAX_EXECUTIVE_DISCOUNT_PCT, MAX_QTY } from "@/lib/commercial/quote-catalog";
 import { listQuotesByOwner, saveQuoteForOwner } from "@/lib/commercial/quotes";
 import { getCommercialUserForApi } from "@/lib/commercial/session";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "No autenticado." }, { status: 401 });
   const parsed = quoteInputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: zodMessageEs(parsed.error, "Datos inválidos.") }, { status: 400 });
   }
   const result = await saveQuoteForOwner(user, { ...parsed.data, leadId: parsed.data.leadId || null });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });

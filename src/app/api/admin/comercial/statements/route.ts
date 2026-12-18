@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requirePortalAdminApiSession } from "@/lib/auth/portal-admin-api";
 import { issueStatement, listStatements, previewStatement } from "@/lib/commercial/finance";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Datos inválidos." },
+      { error: zodMessageEs(parsed.error, "Datos inválidos.") },
       { status: 400 },
     );
   }

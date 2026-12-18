@@ -4,6 +4,7 @@ import { requirePortalAdminApiSession } from "@/lib/auth/portal-admin-api";
 import { CONTRACT_TYPES, MAX_COMMISSION_PCT } from "@/config/contracts";
 import { recordAudit } from "@/lib/commercial/audit";
 import { getContractContext, saveDraft } from "@/lib/commercial/contracts";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
 
   const parsed = draftSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: zodMessageEs(parsed.error, "Datos inválidos.") }, { status: 400 });
   }
 
   const actor = { id: "session" in auth ? auth.session.user.id : "legacy-admin" };

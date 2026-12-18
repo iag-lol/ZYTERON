@@ -4,6 +4,7 @@ import { requirePortalAdminApiSession } from "@/lib/auth/portal-admin-api";
 import { recordAudit, notifyCommercialUser } from "@/lib/commercial/audit";
 import { listCommercialUsers, createCommercialUser } from "@/lib/commercial/store";
 import { DEFAULT_COMMISSION_PCT, ROLE_INFO } from "@/config/commercial";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "Datos inválidos." }, { status: 400 });
+    return NextResponse.json({ error: zodMessageEs(parsed.error, "Datos inválidos.") }, { status: 400 });
   }
   const actor = "session" in auth ? auth.session.user.id : "legacy-admin";
   const result = await createCommercialUser({

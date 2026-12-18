@@ -11,6 +11,7 @@ import {
 } from "@/lib/commercial/store";
 import { ROLE_INFO, USER_STATUS_INFO } from "@/config/commercial";
 import { BANK_FIELDS, getUserChecks, invalidateBankCheck } from "@/lib/commercial/checks";
+import { zodMessageEs } from "@/lib/commercial/zod-es";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,7 +101,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Datos inválidos." },
+      { error: zodMessageEs(parsed.error, "Datos inválidos.") },
       { status: 400 },
     );
   }
