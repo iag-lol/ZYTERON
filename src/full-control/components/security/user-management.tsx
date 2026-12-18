@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, UsersRound } from "lucide-react";
+import { roles as allRoles } from "@zyteron/contracts";
 import type { Role, SecurityIdentity } from "@zyteron/contracts";
 import Link from "@control/components/routed-link";
 import { normalizeUserRut } from "@control/lib/user-rut";
@@ -13,20 +14,27 @@ const label = (value: string) =>
     .toLowerCase()
     .replace(/^./, (letter) => letter.toUpperCase());
 
+/** Roles con privilegios administrativos: el servidor exige aprobación de un segundo administrador. */
+const PRIVILEGED_ROLES: Role[] = ["GERENTE_GENERAL", "SECURITY_ADMIN"];
+
 export function UserManagement({
   identities,
   role,
   reload,
+  secureAct,
 }: {
   identities: SecurityIdentity[];
   role: Role;
   reload: () => Promise<void>;
+  /** Ejecuta una operación sensible tras la verificación MFA (AAL2). */
+  secureAct?: (action: () => Promise<unknown>, message: string) => Promise<void>;
 }) {
   const [options, setOptions] = useState<UserOptions | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [query, setQuery] = useState("");
   const [editing, setEditing] = useState<SecurityIdentity | "new" | null>(null),
+    [roleTarget, setRoleTarget] = useState<SecurityIdentity | null>(null),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     let current = true;
@@ -171,6 +179,17 @@ export function UserManagement({
                     Editar usuario
                   </button>
                 ) : null}
+                {item.identityType === "INTERNAL_USER" && secureAct ? (
+                  <button
+                    disabled={busy}
+                    onClick={() => {
+                      setError("");
+                      setRoleTarget(item);
+                    }}
+                  >
+                    Cambiar rol
+                  </button>
+                ) : null}
               </div>
             </article>
           ))}
@@ -180,6 +199,21 @@ export function UserManagement({
           <UsersRound /> Aún no hay cuentas en el directorio. Puedes crear la primera con el botón
           Crear usuario.
         </p>
+      ) : null}
+      {roleTarget && secureAct ? (
+        <RoleDialog
+          key={roleTarget.id}
+          identity={roleTarget}
+          close={() => setRoleTarget(null)}
+          submit={async (value) => {
+            const target = roleTarget;
+            setRoleTarget(null);
+            await secureAct(
+              () => securityApi.changeUserRole(role, target.id, value),
+              `Rol de ${target.name} cambiado a ${label(value.role)}. La persona debe volver a iniciar sesión.`,
+            );
+          }}
+        />
       ) : null}
       {editing && options ? (
         <UserDialog
@@ -379,8 +413,8 @@ function UserDialog({
           </p>
           {identity ? (
             <p>
-              Los cambios de rol requieren verificación multifactor mediante el procedimiento de
-              Seguridad.
+              Para modificar el rol usa el botón «Cambiar rol» de la tarjeta de la persona: exige
+              verificación multifactor, un motivo y, en roles privilegiados, una aprobación.
             </p>
           ) : (
             <p>
@@ -409,6 +443,112 @@ function UserDialog({
                   ? "Crear usuario"
                   : "Crear y enviar invitación"}
           </button>
+        </footer>
+      </form>
+    </div>
+  );
+}
+
+function RoleDialog({
+  identity,
+  close,
+  submit,
+}: {
+  identity: SecurityIdentity;
+  close: () => void;
+  submit: (value: { role: Role; reason: string; approvalRequestId?: string }) => Promise<void>;
+}) {
+  const candidates = allRoles.filter((value) => value !== "PORTAL_CLIENT" && value !== identity.role);
+  const [next, setNext] = useState<Role | "">(""),
+    [reason, setReason] = useState(""),
+    [approval, setApproval] = useState(""),
+    [error, setError] = useState("");
+  const privileged = next !== "" && PRIVILEGED_ROLES.includes(next);
+  function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!next) return setError("Selecciona el nuevo rol.");
+    if (reason.trim().length < 10) return setError("Describe el motivo del cambio (mínimo 10 caracteres).");
+    if (privileged && !approval.trim())
+      return setError("Un rol privilegiado requiere el ID de una solicitud de aprobación ya aprobada por otro administrador.");
+    void submit({
+      role: next,
+      reason: reason.trim(),
+      ...(approval.trim() ? { approvalRequestId: approval.trim() } : {}),
+    });
+  }
+  return (
+    <div className="securityModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="role-dialog-title">
+      <form className="securityModal" onSubmit={onSubmit}>
+        <header>
+          <h2 id="role-dialog-title">Cambiar rol de acceso</h2>
+          <button type="button" aria-label="Cerrar" onClick={close}>
+            ×
+          </button>
+        </header>
+        <div className="securityForm">
+          <p>
+            <strong>{identity.name}</strong> · {identity.rut || "RUT pendiente"}
+            <br />
+            Rol actual: <strong>{identity.role ? label(identity.role) : "Sin rol"}</strong>
+          </p>
+          <label style={{ gridColumn: "1 / -1" }}>
+            Nuevo rol
+            <select value={next} onChange={(event) => setNext(event.target.value as Role | "")}>
+              <option value="">Selecciona un rol…</option>
+              {candidates.map((value) => (
+                <option key={value} value={value}>
+                  {label(value)}
+                  {PRIVILEGED_ROLES.includes(value) ? " (privilegiado)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label style={{ gridColumn: "1 / -1" }}>
+            Motivo del cambio
+            <textarea
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              rows={3}
+              style={{
+                padding: "10px 11px",
+                border: "1px solid #d7e3dc",
+                borderRadius: 9,
+                background: "#fff",
+                resize: "vertical",
+                font: "inherit",
+                textTransform: "none",
+                letterSpacing: "normal",
+                fontWeight: 400,
+                fontSize: 14,
+                color: "#14372b",
+              }}
+              placeholder="Ej.: pasa a liderar el equipo de ventas desde el 1 de enero."
+            />
+          </label>
+          <label style={{ gridColumn: "1 / -1" }}>
+            Solicitud de aprobación {privileged ? "(obligatoria)" : "(solo si tu configuración la exige)"}
+            <input
+              value={approval}
+              onChange={(event) => setApproval(event.target.value)}
+              placeholder="ID de solicitud USER_ROLE aprobada"
+            />
+          </label>
+          <p>
+            Al confirmar se pedirá tu código de verificación multifactor. El cambio queda auditado y
+            la persona debe volver a iniciar sesión para que aplique. Los roles privilegiados exigen
+            una solicitud aprobada por un segundo administrador (Seguridad &gt; Solicitudes de acceso).
+          </p>
+          {error ? (
+            <div className="securityAlert" role="alert">
+              {error}
+            </div>
+          ) : null}
+        </div>
+        <footer>
+          <button type="button" onClick={close}>
+            Cancelar
+          </button>
+          <button className="securityPrimary">Continuar</button>
         </footer>
       </form>
     </div>

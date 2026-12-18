@@ -25,6 +25,7 @@ export const securityApi={
   userOptions:(role:Role)=>request<UserOptions>(role,"/security/user-options"),
   createUser:(role:Role,value:unknown)=>request(role,"/security/users",post(value)),
   updateUserProfile:(role:Role,id:string,value:unknown)=>request(role,`/security/users/${encodeURIComponent(id)}/profile`,{method:"PATCH",body:JSON.stringify(value)}),
+  changeUserRole:(role:Role,id:string,value:{role:Role;reason:string;approvalRequestId?:string})=>request(role,`/security/users/${encodeURIComponent(id)}/role`,{method:"PATCH",body:JSON.stringify(value)}),
   workspace,
   invalidateWorkspace:(role?:Role)=>role?workspaceCache.delete(role):workspaceCache.clear(),
   revokeSession:(role:Role,id:string,reason:string)=>request(role,`/security/sessions/${id}/revoke`,post({reason})),
