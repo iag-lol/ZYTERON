@@ -48,6 +48,7 @@ export const enterpriseNavigation: NavigationGroup[] = [
     icon: ChartNoAxesCombined,
     items: [
       { label: "Gestión de ejecutivos", href: "/commercial/workspace" },
+      { label: "Ejecutivos y freelancers", href: "/comercial" },
       { label: "Sales Command Center", href: "/commercial" },
       { label: "CRM", href: "/commercial/crm" },
       { label: "Leads", href: "/commercial/leads" },
