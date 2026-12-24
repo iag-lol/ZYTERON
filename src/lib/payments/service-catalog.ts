@@ -1,4 +1,11 @@
 import { MAINTENANCE_PRICE_AMOUNTS, clp, monthlyPrice } from "@/config/pricing";
+import {
+  DECEMBER_OFFER_AMOUNT,
+  DECEMBER_OFFER_ENDS_AT,
+  DECEMBER_OFFER_KEY,
+  DECEMBER_OFFER_PRICE_LABEL,
+  DECEMBER_OFFER_SERVICE_LABEL,
+} from "@/config/december-offer";
 
 export type ServicePaymentMode = "checkout" | "subscription";
 
@@ -10,6 +17,8 @@ export type ServicePaymentItem = {
   mode: ServicePaymentMode;
   cta: string;
   priceLabel: string;
+  /** Promociones: pasada esta fecha (ISO) el servidor rechaza el pago. */
+  expiresAt?: string;
 };
 
 /**
@@ -25,6 +34,17 @@ export const PROJECT_INTAKE_AMOUNTS = {
 } as const;
 
 export const SERVICE_PAYMENT_ITEMS: ServicePaymentItem[] = [
+  {
+    key: DECEMBER_OFFER_KEY,
+    title: DECEMBER_OFFER_SERVICE_LABEL,
+    description:
+      "Landing page profesional de una página con dominio por 1 año incluido. Pago único, vigente hasta el 31 de diciembre de 2026.",
+    amount: DECEMBER_OFFER_AMOUNT,
+    mode: "checkout",
+    cta: "Pagar ahora",
+    priceLabel: DECEMBER_OFFER_PRICE_LABEL,
+    expiresAt: DECEMBER_OFFER_ENDS_AT,
+  },
   {
     key: "diagnostico_inicial",
     title: "Diagnóstico inicial ZYTERON",
@@ -87,4 +107,9 @@ export const SERVICE_PAYMENT_ITEMS: ServicePaymentItem[] = [
 
 export function getServicePaymentItem(key: string) {
   return SERVICE_PAYMENT_ITEMS.find((item) => item.key === key) || null;
+}
+
+/** Una promoción vencida deja de poder pagarse, aunque el cliente conserve la página abierta. */
+export function isServicePaymentExpired(item: ServicePaymentItem, nowMs: number = Date.now()) {
+  return !!item.expiresAt && nowMs >= Date.parse(item.expiresAt);
 }

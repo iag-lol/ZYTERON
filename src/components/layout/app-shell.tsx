@@ -12,6 +12,13 @@ const AiChatWidget = dynamic(
   { ssr: false },
 );
 
+// Anuncio de la oferta de diciembre: modal de bienvenida y pastilla flotante.
+// Se descarga aparte para no pesar en el primer pintado y sólo corre en el navegador.
+const DecemberOffer = dynamic(
+  () => import("@/components/promo/december-offer").then((m) => m.DecemberOffer),
+  { ssr: false },
+);
+
 type AppShellProps = {
   children: React.ReactNode;
   header: React.ReactNode;
@@ -38,6 +45,7 @@ export function AppShell({ children, header, footer }: AppShellProps) {
       </ViewTransition>
       {footer}
       <MotionObserver />
+      <DecemberOffer />
       {!["/contacto", "/cotizador", "/becas-web-pyme"].some(
         (route) => pathname === route || pathname.startsWith(route + "/"),
       ) && <AiChatWidget />}

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { limitedJson } from "@/lib/payments/request-body";
 import { digest } from "@/lib/payments/pilot-protocol";
-import { getServicePaymentItem } from "@/lib/payments/service-catalog";
+import { getServicePaymentItem, isServicePaymentExpired } from "@/lib/payments/service-catalog";
 import {
   createCheckoutOrder,
   getCheckoutOrder,
@@ -33,6 +33,11 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Servicio no disponible para pago directo." },
         { status: 400 },
+      );
+    if (isServicePaymentExpired(s))
+      return NextResponse.json(
+        { error: "Esta promoción ya terminó. Escríbenos y te cotizamos con el precio vigente." },
+        { status: 410 },
       );
     const key = req.headers.get("Idempotency-Key") || "";
     if (!/^[a-f0-9-]{36}$/i.test(key))
