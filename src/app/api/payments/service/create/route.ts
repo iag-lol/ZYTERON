@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { limitedJson } from "@/lib/payments/request-body";
+import {
+  configuredRequestOrigins,
+  isAllowedMutationOrigin,
+  originMatchesRequestHost,
+} from "@/lib/security/request-origin";
 import { digest } from "@/lib/payments/pilot-protocol";
 import { getServicePaymentItem, isServicePaymentExpired } from "@/lib/payments/service-catalog";
 import {
@@ -22,8 +27,20 @@ const schema = z
   .strict();
 export async function POST(req: Request) {
   try {
-    if (req.headers.get("origin") !== new URL(req.url).origin)
-      return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
+    const sameSite =
+      isAllowedMutationOrigin({
+        requestOrigin: new URL(req.url).origin,
+        origin: req.headers.get("origin"),
+        referer: req.headers.get("referer"),
+        secFetchSite: req.headers.get("sec-fetch-site"),
+        allowedOrigins: [...configuredRequestOrigins(), "https://www.zyteron.cl"],
+      }) ||
+      originMatchesRequestHost({
+        origin: req.headers.get("origin"),
+        host: req.headers.get("host"),
+        forwardedHost: req.headers.get("x-forwarded-host"),
+      });
+    if (!sameSite) return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
     const p = schema.safeParse(await limitedJson(req));
     if (!p.success)
       return NextResponse.json({ error: "Revisa los datos del comprador." }, { status: 400 });

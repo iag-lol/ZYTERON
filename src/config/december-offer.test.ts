@@ -9,6 +9,9 @@ import {
 import {
   DECEMBER_OFFER_AMOUNT,
   DECEMBER_OFFER_ENDS_AT,
+  DECEMBER_OFFER_EXCLUDES,
+  DECEMBER_OFFER_INCLUDES,
+  DECEMBER_OFFER_TERMS,
   DECEMBER_OFFER_KEY,
   DECEMBER_OFFER_REGULAR_AMOUNT,
   DECEMBER_OFFER_SAVINGS,
@@ -207,5 +210,26 @@ describe("oferta de diciembre · mensajes", () => {
     assert.match(message, /WhatsApp: \+56 9 1111 2222 \(número distinto\)/);
     assert.match(message, /Dominio deseado: panaderiasol\.cl/);
     assert.ok(message.length >= 10 && message.length <= 4000);
+  });
+});
+
+describe("oferta de diciembre · contenido", () => {
+  const included = DECEMBER_OFFER_INCLUDES.join(" | ");
+
+  it("incluye dominio y hosting por 1 año", () => {
+    assert.match(included, /Dominio \.cl por 1 año/);
+    assert.match(included, /Hosting incluido por 1 año/);
+  });
+
+  it("refuerza el SEO y ya no promete Analytics", () => {
+    assert.match(included, /SEO técnico/);
+    assert.match(included, /datos estructurados/);
+    assert.match(included, /Search Console/);
+    assert.doesNotMatch(included + DECEMBER_OFFER_EXCLUDES + DECEMBER_OFFER_TERMS, /analytics/i);
+  });
+
+  it("no dice que el hosting queda fuera y aclara que el SEO no garantiza posiciones", () => {
+    assert.doesNotMatch(DECEMBER_OFFER_EXCLUDES, /hosting/i);
+    assert.match(DECEMBER_OFFER_TERMS, /no garantiza posiciones/);
   });
 });

@@ -4,16 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import {
-  ArrowRight,
-  Check,
-  Clock3,
-  Globe,
-  Loader2,
-  Lock,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { clp } from "@/config/pricing";
 import {
@@ -55,6 +46,7 @@ const matchesRoute = (pathname: string, routes: string[]) =>
   routes.some((route) => pathname === route || pathname.startsWith(route + "/"));
 
 type Status = "idle" | "working" | "redirecting";
+type Step = "offer" | "form";
 type OpenTrigger = "auto" | "pill" | "exit";
 
 const EMPTY_FORM: OfferFormValues = {
@@ -95,7 +87,8 @@ export function DecemberOffer() {
   const [paid, setPaid] = useState(false);
   const [open, setOpen] = useState(false);
   const [hasBeenOpened, setHasBeenOpened] = useState(false);
-  const [wide, setWide] = useState(false);
+  /** Sólo se usa en pantallas angostas: oferta primero, datos después, sin scroll. */
+  const [step, setStep] = useState<Step>("offer");
 
   const [form, setForm] = useState<OfferFormValues>(EMPTY_FORM);
   const [errors, setErrors] = useState<OfferFormErrors>({});
@@ -122,20 +115,15 @@ export function DecemberOffer() {
     return () => window.clearInterval(timer);
   }, [countdown.expired]);
 
-  // Estado guardado y ancho de pantalla (sólo en el navegador).
+  // Estado guardado en este navegador.
   useEffect(() => {
-    // Lectura única de almacenamiento y media query del navegador al montar.
-    /* eslint-disable react-hooks/set-state-in-effect */
+    // Lectura única de almacenamiento del navegador al montar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPaid(readFlag("local", DECEMBER_OFFER_PAID_KEY));
-    const media = window.matchMedia("(min-width: 900px)");
-    setWide(media.matches);
-    /* eslint-enable react-hooks/set-state-in-effect */
-    const onChange = (event: MediaQueryListEvent) => setWide(event.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
   }, []);
 
   const openOffer = useCallback((trigger: OpenTrigger) => {
+    setStep("offer");
     setOpen(true);
     setHasBeenOpened(true);
     writeFlag("session", SEEN_KEY);
@@ -190,7 +178,7 @@ export function DecemberOffer() {
 
   /** Guarda el contacto como lead. Mismo cuerpo = misma referencia, así reintentar no duplica. */
   const buildLeadBody = (clean: OfferFormClean, action: "pagar" | "whatsapp", honeypot: string) => {
-    const body = JSON.stringify({
+    const base = {
       name: clean.name,
       email: clean.email,
       phone: clean.phone,
@@ -208,13 +196,15 @@ export function DecemberOffer() {
         action,
       }),
       website: honeypot,
-    });
-    if (leadRequest.current?.body !== body) leadRequest.current = { body, id: crypto.randomUUID() };
-    return JSON.stringify({ ...JSON.parse(body), clientSubmissionId: leadRequest.current.id });
+    };
+    const signature = JSON.stringify(base);
+    if (leadRequest.current?.body !== signature)
+      leadRequest.current = { body: signature, id: crypto.randomUUID() };
+    return JSON.stringify({ ...base, clientSubmissionId: leadRequest.current.id });
   };
 
   const honeypotValue = () =>
-    (contentRef.current?.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? "");
+    contentRef.current?.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? "";
 
   async function handlePay(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -305,31 +295,37 @@ export function DecemberOffer() {
     }).catch(() => undefined);
   }
 
-  const clock = countdown.days > 0
-    ? `${countdown.days}d ${pad(countdown.hours)}:${pad(countdown.minutes)}:${pad(countdown.seconds)}`
-    : `${pad(countdown.hours)}:${pad(countdown.minutes)}:${pad(countdown.seconds)}`;
+  const clock =
+    countdown.days > 0
+      ? `${countdown.days}d ${pad(countdown.hours)}:${pad(countdown.minutes)}:${pad(countdown.seconds)}`
+      : `${pad(countdown.hours)}:${pad(countdown.minutes)}:${pad(countdown.seconds)}`;
 
-  const describedBy = (key: keyof OfferFormValues) => (errors[key] ? `${field(key)}-error` : undefined);
+  const describedBy = (key: keyof OfferFormValues) =>
+    errors[key] ? `${field(key)}-error` : undefined;
+
+  const goToForm = () => {
+    setStep("form");
+    trackAnalyticsEvent("december_offer_continue", { offer: DECEMBER_OFFER_KEY });
+  };
 
   return (
     <>
-      {/* Pastilla flotante: queda por todo el sitio hasta que termine la oferta. */}
+      {/* Aviso flotante: queda por todo el sitio hasta que termine la oferta. */}
       {!open && (
         <button
           type="button"
           className={`dec-pill${hasBeenOpened ? " dec-pill-return" : ""}`}
           onClick={() => openOffer("pill")}
-          aria-label={`Oferta de diciembre: ${DECEMBER_OFFER_NAME} por ${DECEMBER_OFFER_PRICE_LABEL}. Termina en ${clock}. Abrir oferta.`}
+          aria-label={`Oferta de diciembre: ${DECEMBER_OFFER_NAME} por ${DECEMBER_OFFER_PRICE_LABEL}. Termina en ${clock}. Ver oferta.`}
         >
           <span className="dec-pill-dot" aria-hidden="true" />
           <span className="dec-pill-copy">
-            <span className="dec-pill-kicker">Solo diciembre</span>
+            <span className="dec-pill-kicker">Oferta de diciembre</span>
             <span className="dec-pill-title">
-              Landing + dominio <strong>{clp(DECEMBER_OFFER_AMOUNT)}</strong>
+              Web + dominio + hosting <strong>{clp(DECEMBER_OFFER_AMOUNT)}</strong>
             </span>
           </span>
           <span className="dec-pill-clock" aria-hidden="true">
-            <Clock3 size={13} />
             {clock}
           </span>
           <ArrowRight size={16} className="dec-pill-arrow" aria-hidden="true" />
@@ -342,6 +338,7 @@ export function DecemberOffer() {
           <DialogPrimitive.Content
             ref={contentRef}
             className="dec-modal"
+            data-step={step}
             tabIndex={-1}
             onOpenAutoFocus={(event) => {
               // En celulares enfocar un campo abriría el teclado de inmediato.
@@ -353,189 +350,173 @@ export function DecemberOffer() {
               <X size={18} aria-hidden="true" />
             </DialogPrimitive.Close>
 
-            {/* ───────────── Panel de la oferta ───────────── */}
+            {/* ───────────── La oferta ───────────── */}
             <section className="dec-offer" aria-label="Detalle de la oferta">
-              <span className="dec-glow dec-glow-a" aria-hidden="true" />
-              <span className="dec-glow dec-glow-b" aria-hidden="true" />
-
-              <p className="dec-badge">
-                <Sparkles size={14} aria-hidden="true" />
-                Oferta solo por diciembre
-              </p>
+              <div className="dec-topline">
+                <p className="dec-eyebrow">Solo en diciembre</p>
+                <p className="dec-timer" role="timer" aria-label={`La oferta termina el 31 de diciembre, en ${clock}`}>
+                  Quedan <b aria-hidden="true">{clock}</b>
+                </p>
+              </div>
 
               <DialogPrimitive.Title className="dec-title">
-                Tu web profesional <span>+ dominio por 1 año</span>
+                Tu landing page con dominio y hosting por 1 año
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="dec-lead">
-                Una landing page lista para vender, publicada con tu propio dominio. Pago único, sin
-                suscripciones y con garantía de 30 días.
+                Pago único. Entrega en {DECEMBER_OFFER_DELIVERY}.
               </DialogPrimitive.Description>
 
               <div className="dec-price" aria-label={`Precio ${DECEMBER_OFFER_PRICE_LABEL}`}>
-                <div className="dec-price-main">
-                  <strong>{clp(DECEMBER_OFFER_AMOUNT)}</strong>
-                  <span>+ IVA</span>
-                </div>
-                <div className="dec-price-compare">
+                <strong>{clp(DECEMBER_OFFER_AMOUNT)}</strong>
+                <span className="dec-price-iva">+ IVA</span>
+                <span className="dec-price-compare">
                   <s>{clp(DECEMBER_OFFER_REGULAR_AMOUNT)}</s>
-                  <em>Ahorras {clp(DECEMBER_OFFER_SAVINGS)}</em>
-                </div>
+                  <b>Ahorras {clp(DECEMBER_OFFER_SAVINGS)}</b>
+                </span>
               </div>
 
-              <div className="dec-clock" role="timer" aria-label={`La oferta termina en ${clock}`}>
-                <p>
-                  <Clock3 size={14} aria-hidden="true" /> La oferta termina en
-                </p>
-                <div className="dec-clock-cells" aria-hidden="true">
-                  {[
-                    [countdown.days, "días"],
-                    [countdown.hours, "horas"],
-                    [countdown.minutes, "min"],
-                    [countdown.seconds, "seg"],
-                  ].map(([value, label]) => (
-                    <div key={label}>
-                      <b key={`${label}-${value}`} className="dec-tick">
-                        {pad(Number(value))}
-                      </b>
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <details className="dec-includes" open={wide}>
-                <summary>
-                  <span>Qué incluye tu web</span>
-                  <small>{DECEMBER_OFFER_INCLUDES.length} cosas</small>
-                </summary>
+              <div className="dec-includes">
+                <h4>Qué incluye</h4>
                 <ul>
                   {DECEMBER_OFFER_INCLUDES.map((item, index) => (
-                    <li key={item.title} style={{ ["--i" as string]: index }}>
-                      <span className="dec-check" aria-hidden="true">
-                        {index === 0 ? <Globe size={13} /> : <Check size={13} strokeWidth={3} />}
-                      </span>
-                      <span>
-                        <b>{item.title}</b>
-                        <small>{item.detail}</small>
-                      </span>
+                    <li key={item} style={{ ["--i" as string]: index } as React.CSSProperties}>
+                      <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
                 <p className="dec-excludes">{DECEMBER_OFFER_EXCLUDES}</p>
-              </details>
+              </div>
 
-              <p className="dec-delivery">
-                <Clock3 size={14} aria-hidden="true" />
-                Entrega en {DECEMBER_OFFER_DELIVERY} desde el pago y tus contenidos.
-              </p>
+              {/* Sólo celulares: pasar a los datos. */}
+              <div className="dec-steps">
+                <button type="button" className="dec-next" onClick={goToForm}>
+                  Quiero esta oferta <ArrowRight size={18} aria-hidden="true" />
+                </button>
+                <a
+                  className="dec-wsp-link"
+                  href={buildOfferWhatsappUrl(form.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleWhatsappClick}
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  Consultar por WhatsApp
+                </a>
+              </div>
             </section>
 
-            {/* ───────────── Formulario ───────────── */}
+            {/* ───────────── Datos y pago ───────────── */}
             <form className="dec-form" onSubmit={handlePay} noValidate>
-              <p className="dec-form-kicker">Asegura tu cupo</p>
-              <h3>Déjanos tus datos y paga en línea</h3>
+              <button type="button" className="dec-back" onClick={() => setStep("offer")}>
+                <ArrowLeft size={16} aria-hidden="true" /> Ver la oferta
+              </button>
+              <h3>Reserva tu web</h3>
 
-              <div className="dec-field">
-                <label htmlFor={field("name")}>Nombre</label>
-                <input
-                  id={field("name")}
-                  data-field="name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  value={form.name}
-                  onChange={(event) => update("name", event.target.value)}
-                  aria-invalid={!!errors.name}
-                  aria-describedby={describedBy("name")}
-                  disabled={busy}
-                  maxLength={120}
-                  placeholder="Tu nombre completo"
-                />
-                {errors.name && (
-                  <p className="dec-error" id={`${field("name")}-error`} role="alert">
-                    {errors.name}
-                  </p>
-                )}
-              </div>
-
-              <div className="dec-field">
-                <label htmlFor={field("email")}>Correo</label>
-                <input
-                  id={field("email")}
-                  data-field="email"
-                  name="email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={(event) => update("email", event.target.value)}
-                  aria-invalid={!!errors.email}
-                  aria-describedby={describedBy("email")}
-                  disabled={busy}
-                  maxLength={160}
-                  placeholder="tu@correo.cl"
-                />
-                {errors.email && (
-                  <p className="dec-error" id={`${field("email")}-error`} role="alert">
-                    {errors.email}
-                  </p>
-                )}
-              </div>
-
-              <div className="dec-field">
-                <label htmlFor={field("phone")}>Teléfono</label>
-                <input
-                  id={field("phone")}
-                  data-field="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  value={form.phone}
-                  onChange={(event) => update("phone", event.target.value)}
-                  aria-invalid={!!errors.phone}
-                  aria-describedby={describedBy("phone")}
-                  disabled={busy}
-                  maxLength={32}
-                  placeholder="+56 9 1234 5678"
-                />
-                {errors.phone && (
-                  <p className="dec-error" id={`${field("phone")}-error`} role="alert">
-                    {errors.phone}
-                  </p>
-                )}
-              </div>
-
-              <fieldset className="dec-field dec-wsp" disabled={busy}>
-                <legend>¿Ese número también sirve para WhatsApp?</legend>
-                <div className="dec-segment" role="radiogroup" aria-label="¿Ese número sirve para WhatsApp?">
-                  <label>
-                    <input
-                      type="radio"
-                      name={field("wsp")}
-                      data-field="whatsappSame"
-                      checked={form.whatsappSame}
-                      onChange={() => update("whatsappSame", true)}
-                    />
-                    <span>Sí, es el mismo</span>
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name={field("wsp")}
-                      checked={!form.whatsappSame}
-                      onChange={() => update("whatsappSame", false)}
-                    />
-                    <span>No, usar otro</span>
-                  </label>
+              <div className="dec-grid">
+                <div className="dec-field">
+                  <label htmlFor={field("name")}>Nombre</label>
+                  <input
+                    id={field("name")}
+                    data-field="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(event) => update("name", event.target.value)}
+                    aria-invalid={!!errors.name}
+                    aria-describedby={describedBy("name")}
+                    disabled={busy}
+                    maxLength={120}
+                    placeholder="Tu nombre"
+                  />
+                  {errors.name && (
+                    <p className="dec-error" id={`${field("name")}-error`} role="alert">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
-                {errors.whatsappSame && (
-                  <p className="dec-error" role="alert">
-                    {errors.whatsappSame}
-                  </p>
-                )}
-                <div className="dec-reveal" data-open={!form.whatsappSame}>
-                  <div>
+
+                <div className="dec-field">
+                  <label htmlFor={field("email")}>Correo</label>
+                  <input
+                    id={field("email")}
+                    data-field="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(event) => update("email", event.target.value)}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={describedBy("email")}
+                    disabled={busy}
+                    maxLength={160}
+                    placeholder="tu@correo.cl"
+                  />
+                  {errors.email && (
+                    <p className="dec-error" id={`${field("email")}-error`} role="alert">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div className="dec-field">
+                  <label htmlFor={field("phone")}>Teléfono</label>
+                  <input
+                    id={field("phone")}
+                    data-field="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={(event) => update("phone", event.target.value)}
+                    aria-invalid={!!errors.phone}
+                    aria-describedby={describedBy("phone")}
+                    disabled={busy}
+                    maxLength={32}
+                    placeholder="+56 9 1234 5678"
+                  />
+                  {errors.phone && (
+                    <p className="dec-error" id={`${field("phone")}-error`} role="alert">
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
+
+                <fieldset className="dec-field dec-wsp" disabled={busy}>
+                  <legend>¿Ese número es tu WhatsApp?</legend>
+                  <div className="dec-segment" role="radiogroup" aria-label="¿Ese número es tu WhatsApp?">
+                    <label>
+                      <input
+                        type="radio"
+                        name={field("wsp")}
+                        data-field="whatsappSame"
+                        checked={form.whatsappSame}
+                        onChange={() => update("whatsappSame", true)}
+                      />
+                      <span>Sí</span>
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name={field("wsp")}
+                        checked={!form.whatsappSame}
+                        onChange={() => update("whatsappSame", false)}
+                      />
+                      <span>No, otro número</span>
+                    </label>
+                  </div>
+                  {errors.whatsappSame && (
+                    <p className="dec-error" role="alert">
+                      {errors.whatsappSame}
+                    </p>
+                  )}
+                </fieldset>
+
+                <div className="dec-reveal dec-span" data-open={!form.whatsappSame}>
+                  <div className="dec-field">
                     <label htmlFor={field("whatsapp")}>Número de WhatsApp</label>
                     <input
                       id={field("whatsapp")}
@@ -559,10 +540,8 @@ export function DecemberOffer() {
                     )}
                   </div>
                 </div>
-              </fieldset>
 
-              <div className="dec-row">
-                <div className="dec-field">
+                <div className="dec-field dec-optional">
                   <label htmlFor={field("business")}>
                     Tu negocio <i>(opcional)</i>
                   </label>
@@ -586,6 +565,7 @@ export function DecemberOffer() {
                     </p>
                   )}
                 </div>
+
                 <div className="dec-field">
                   <label htmlFor={field("domain")}>
                     Dominio que quieres <i>(opcional)</i>
@@ -636,7 +616,7 @@ export function DecemberOffer() {
                     disabled={busy}
                   />
                   <span>
-                    Entiendo lo que incluye y lo que no incluye esta oferta, y acepto las{" "}
+                    Entiendo lo que incluye y no incluye la oferta y acepto las{" "}
                     <a href="/terminos" target="_blank" rel="noopener noreferrer">
                       condiciones
                     </a>
@@ -648,13 +628,6 @@ export function DecemberOffer() {
                     {errors.accept}
                   </p>
                 )}
-              </div>
-
-              <div className="dec-total" aria-live="polite">
-                <span>
-                  {clp(totals.netSubtotal)} + IVA {clp(totals.taxAmount)}
-                </span>
-                <strong>Total a pagar: {clp(totals.totalWithTax)}</strong>
               </div>
 
               {formError && (
@@ -671,23 +644,19 @@ export function DecemberOffer() {
                 )}
                 {status === "redirecting" && (
                   <>
-                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Llevándote al pago
-                    seguro…
+                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Llevándote al pago…
                   </>
                 )}
                 {status === "idle" && (
                   <>
-                    <Lock size={17} aria-hidden="true" /> ¡Pagar ya! <ArrowRight size={18} aria-hidden="true" />
+                    <span>¡Pagar ya!</span>
+                    <span className="dec-pay-total">{clp(totals.totalWithTax)}</span>
                   </>
                 )}
               </button>
-              <p className="dec-secure">
-                Pago seguro con Flow · Pago único, sin suscripciones.
+              <p className="dec-secure" aria-live="polite">
+                {clp(totals.netSubtotal)} + IVA {clp(totals.taxAmount)} · Pago seguro con Flow
               </p>
-
-              <div className="dec-or" aria-hidden="true">
-                <span>o</span>
-              </div>
 
               <a
                 className="dec-wsp-btn"

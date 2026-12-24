@@ -39,54 +39,30 @@ export const DECEMBER_OFFER_DELIVERY = "5 a 10 días hábiles";
 export const DECEMBER_OFFER_PRICE_LABEL = `${clp(DECEMBER_OFFER_AMOUNT)} + IVA`;
 export const DECEMBER_OFFER_REGULAR_LABEL = `${clp(DECEMBER_OFFER_REGULAR_AMOUNT)} + IVA`;
 
-/** Qué incluye. Mantener alineado con la Web Básica del cotizador. */
-export const DECEMBER_OFFER_INCLUDES: ReadonlyArray<{ title: string; detail: string }> = [
-  {
-    title: "Dominio por 1 año incluido",
-    detail: "Tu dirección propia (.cl) registrada y configurada, sin costo extra el primer año.",
-  },
-  {
-    title: "Landing page profesional de 1 página",
-    detail: "Hasta 4 secciones: inicio, servicios, empresa y contacto.",
-  },
-  {
-    title: "Diseño adaptable a celular y computador",
-    detail: "Se ve y funciona perfecto en cualquier pantalla.",
-  },
-  {
-    title: "Botón de WhatsApp",
-    detail: "Tus clientes te escriben con un toque, ya con el mensaje listo.",
-  },
-  {
-    title: "Formulario de contacto",
-    detail: "Hasta 5 campos; las consultas llegan directo a tu correo.",
-  },
-  {
-    title: "SEO técnico inicial",
-    detail: "Títulos, descripciones, sitemap e indexabilidad para que Google te encuentre.",
-  },
-  {
-    title: "HTTPS y Analytics conectado",
-    detail: "Sitio seguro con candado y medición de visitas desde el primer día.",
-  },
-  {
-    title: "Carga de tu contenido",
-    detail: "Hasta 8 imágenes y 1.500 palabras que tú nos entregas.",
-  },
-  {
-    title: "2 rondas de ajustes y 30 días de garantía",
-    detail: "Corregimos fallas reproducibles del alcance entregado durante 30 días corridos.",
-  },
+/** Qué incluye, en una línea por ítem. Es la lista que ve el cliente antes de pagar. */
+export const DECEMBER_OFFER_INCLUDES: readonly string[] = [
+  "Dominio .cl por 1 año",
+  "Hosting incluido por 1 año",
+  "Landing page de 1 página, hasta 4 secciones",
+  "Diseño adaptable a celular y computador",
+  "Botón de WhatsApp y formulario de contacto",
+  "SEO técnico: títulos, descripciones, sitemap y datos estructurados",
+  "Carga rápida, imágenes optimizadas y certificado HTTPS",
+  "Alta en Google Search Console",
+  "Hasta 8 imágenes y 1.500 palabras (tu contenido)",
+  "2 rondas de ajustes y 30 días de garantía",
 ];
 
 /** Lo que NO incluye, dicho sin letra chica. Coherente con los términos de cotización. */
 export const DECEMBER_OFFER_EXCLUDES =
-  "No incluye hosting, correo corporativo, fotografías ni redacción de textos, panel de edición, blog ni tienda online. Más páginas o funciones se cotizan aparte.";
+  "No incluye correo corporativo, fotos ni redacción de textos, panel de edición, blog ni tienda online. Más páginas o funciones se cotizan aparte.";
 
 export const DECEMBER_OFFER_TERMS =
+  `${DECEMBER_OFFER_EXCLUDES} ` +
   `El plazo (${DECEMBER_OFFER_DELIVERY}) comienza cuando se confirma el pago y recibimos tus textos, imágenes y accesos. ` +
-  "Pago único en pesos chilenos, sin suscripciones automáticas. El dominio corresponde al primer año de registro; " +
-  "su renovación es opcional y se informa antes del vencimiento. Promoción válida hasta el 31 de diciembre de 2026.";
+  "Pago único en pesos chilenos, sin suscripciones automáticas. El dominio y el hosting corresponden al primer año; " +
+  "su renovación es opcional y se informa antes del vencimiento. El SEO deja tu web bien preparada para Google, " +
+  "pero no garantiza posiciones en los resultados de búsqueda. Promoción válida hasta el 31 de diciembre de 2026.";
 
 // ---------------------------------------------------------------------------
 // Utilidades puras (sin DOM): se prueban en december-offer.test.ts
