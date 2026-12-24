@@ -30,12 +30,18 @@ import { solutionFamilies } from "@/content/solutions";
 import { buildServicesListJsonLd, buildWebPageJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
-export const metadata: Metadata = createPageMetadata({
-  title: "Páginas web y desarrollo de software a medida en Chile",
-  description:
-    `Páginas web en Chile. ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Calcula el precio de tu sitio, tienda online o sistema y cotiza por WhatsApp con Zyteron.`,
-  path: "/",
-});
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    title: "Páginas web y desarrollo de software a medida en Chile",
+    description:
+      `Páginas web en Chile. ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Calcula el precio de tu sitio, tienda online o sistema y cotiza por WhatsApp con Zyteron.`,
+    path: "/",
+  }),
+  // Verificación de propiedad del perfil de negocio: sólo en la portada.
+  other: {
+    "business-profile-verification": "E6j7_Hi5sQLPFxZdBHYmhbI8ld2kqhvTOadJSpb8RVQ",
+  },
+};
 
 const services = [
   {
