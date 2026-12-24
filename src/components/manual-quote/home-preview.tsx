@@ -5,7 +5,7 @@ import { Check, Clock3, ArrowRight } from "lucide-react";
 import { clp } from "@/config/pricing";
 import { CLOSED_PLANS, CLOSED_ADDONS } from "@/lib/manual-quote/catalog";
 export function HomeQuotePreview() {
-  const [id, setId] = useState("pyme");
+  const [id, setId] = useState("web-basica");
   const selected = CLOSED_PLANS.find((p) => p.id === id)!;
   return (
     <section className="manual-home" id="cotizar">

@@ -8,6 +8,8 @@ import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { getCheckoutOrder } from "@/lib/checkout/orders";
 import { createPageMetadata } from "@/lib/seo";
+import { DECEMBER_OFFER_KEY } from "@/config/december-offer";
+import { DecemberOfferPaidMarker } from "@/components/promo/december-offer-paid-marker";
 import { getFlowPaymentStatus, mapFlowStatusLabel } from "@/lib/payments/flow";
 import { samePaymentToken, verifyPaymentObservation } from "@/lib/payments/verified-payment";
 
@@ -97,6 +99,8 @@ export default async function CheckoutFinalizadoPage({
   const Icon = status.icon;
   const canDownloadInvoice =
     flowStatus === 2 && orderData && token && orderData.meta.flow.token === token;
+  const paidDecemberOffer =
+    flowStatus === 2 && !!orderData?.meta.items.some((item) => item.slug === DECEMBER_OFFER_KEY);
   const invoiceUrl = canDownloadInvoice ? `/api/checkout/invoice/${encodeURIComponent(order)}` : "";
   const invoiceLabel = "Descargar comprobante PDF";
 
@@ -120,6 +124,7 @@ export default async function CheckoutFinalizadoPage({
 
   return (
     <main className="bg-slate-50 py-16">
+      {paidDecemberOffer ? <DecemberOfferPaidMarker /> : null}
       <Container className="max-w-3xl">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className={`rounded-2xl border p-5 ${status.tone}`}>
