@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import {
   COMMISSION_NOTE,
   LEGAL_NOTE,
@@ -102,17 +103,22 @@ export function RifasSubpageView({ page }: { page: RifasSubpage }) {
 
             <aside className={styles.aside} aria-label="Resumen comercial">
               <div className={styles.panel}>
-                <h3>Planes desde</h3>
+                <h3>{PUBLIC_PRICES_VISIBLE ? "Planes desde" : "Planes"}</h3>
                 <ul className={styles.checkList}>
                   {RAFFLE_TIERS.map((tier) => (
                     <li key={tier.id}>
                       <span aria-hidden="true">·</span>
                       <span>
-                        <b>{tier.shortName}</b>: {formatRaffleClp(tier.developmentFrom)} + IVA
-                        <br />
-                        <span className={styles.hint}>
-                          Mensualidad desde {formatRaffleClp(tier.monthlyFrom)} + IVA
-                        </span>
+                        <b>{tier.shortName}</b>
+                        {PUBLIC_PRICES_VISIBLE ? (
+                          <>
+                            : {formatRaffleClp(tier.developmentFrom)} + IVA
+                            <br />
+                            <span className={styles.hint}>
+                              Mensualidad desde {formatRaffleClp(tier.monthlyFrom)} + IVA
+                            </span>
+                          </>
+                        ) : null}
                       </span>
                     </li>
                   ))}
@@ -148,15 +154,19 @@ export function RifasSubpageView({ page }: { page: RifasSubpage }) {
         </Container>
       </section>
 
-      <section id="cotizar" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="cotizar-sub-h2">
+      <section
+        id="cotizar"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="cotizar-sub-h2"
+      >
         <Container>
           <div className={styles.formWrap}>
             <div>
               <p className="eyebrow">Cotización</p>
               <h2 id="cotizar-sub-h2">{page.ctaLabel}</h2>
               <p className={styles.lead}>
-                Cuéntanos tu campaña y te enviaremos una propuesta por escrito. Zyteron no cobra comisión sobre
-                tus ventas.
+                Cuéntanos tu campaña y te enviaremos una propuesta por escrito. Zyteron no cobra
+                comisión sobre tus ventas.
               </p>
             </div>
             <RifasQuoteForm origin={`rifas-${page.slug}`} />

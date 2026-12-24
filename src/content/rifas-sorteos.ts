@@ -6,10 +6,11 @@ import {
   formatRaffleClp,
 } from "@/config/rifas-sorteos";
 
+import { publicContent } from "@/lib/public-prices";
 const [inicial, profesional, empresarial] = RAFFLE_TIERS;
 const price = formatRaffleClp;
 
-export const RIFAS_META = {
+const RAW_RIFAS_META = {
   title: "Páginas Web para Rifas y Sorteos en Chile | Zyteron",
   description: `Creamos páginas web para rifas, sorteos de autos y stickers digitales en Chile desde ${price(inicial.developmentFrom)} + IVA. Carrito de compras, panel propio y 0% de comisión Zyteron.`,
   h1: "Desarrollo de páginas web para rifas, sorteos de autos y venta de stickers digitales en Chile",
@@ -17,6 +18,9 @@ export const RIFAS_META = {
     "Creamos tu propia plataforma de venta de stickers digitales, con números únicos de participación, carrito de compras, pagos online autorizados, administración independiente y herramientas avanzadas para sorteos promocionales.",
   directAnswer: `Zyteron desarrolla plataformas web propias para campañas promocionales autorizadas: venta de stickers digitales con números únicos, carrito, pasarela de pagos compatible, panel administrativo y publicación transparente de resultados. El desarrollo parte desde ${price(inicial.developmentFrom)} + IVA, más una mensualidad de infraestructura y soporte desde ${price(inicial.monthlyFrom)} + IVA. Zyteron no cobra comisión sobre las ventas y no organiza los sorteos.`,
 };
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const RIFAS_META = publicContent(RAW_RIFAS_META);
+
 
 export const RIFAS_HIGHLIGHTS = [
   { label: "Desarrollo desde", value: `${price(inicial.developmentFrom)} + IVA` },
@@ -153,7 +157,7 @@ export const RIFAS_COMPLIANCE_ITEMS = [
 
 export type RifasFaq = { question: string; answer: string };
 
-export const RIFAS_FAQS: RifasFaq[] = [
+const RAW_RIFAS_FAQS: RifasFaq[] = [
   {
     question: "¿Cuánto cuesta crear una página web de rifas en Chile?",
     answer: `En Zyteron el desarrollo parte desde ${price(inicial.developmentFrom)} + IVA (Plan Rifa Inicial), ${price(profesional.developmentFrom)} + IVA (Profesional) y ${price(empresarial.developmentFrom)} + IVA (Empresarial). A eso se suma una mensualidad de infraestructura y soporte desde ${price(inicial.monthlyFrom)}, ${price(profesional.monthlyFrom)} y ${price(empresarial.monthlyFrom)} + IVA respectivamente. Son precios «desde»: el valor final depende del alcance acordado.`,
@@ -257,6 +261,9 @@ export const RIFAS_FAQS: RifasFaq[] = [
 /* -------------------------------------------------------------------------- */
 /* Subpáginas con intención de búsqueda diferenciada                          */
 /* -------------------------------------------------------------------------- */
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const RIFAS_FAQS: RifasFaq[] = publicContent(RAW_RIFAS_FAQS);
+
 
 export type RifasSubpageSection = {
   heading: string;
@@ -279,7 +286,7 @@ export type RifasSubpage = {
   related: RifasSubpage["slug"][];
 };
 
-export const RIFAS_SUBPAGES: RifasSubpage[] = [
+const RAW_RIFAS_SUBPAGES: RifasSubpage[] = [
   {
     slug: "precios",
     path: `${RIFAS_PATH}/precios`,
@@ -514,6 +521,9 @@ export const RIFAS_SUBPAGES: RifasSubpage[] = [
     related: ["ruleta-digital", "precios"],
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const RIFAS_SUBPAGES: RifasSubpage[] = publicContent(RAW_RIFAS_SUBPAGES);
+
 
 export function getRifasSubpage(slug: string) {
   return RIFAS_SUBPAGES.find((page) => page.slug === slug);

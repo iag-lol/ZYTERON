@@ -1,16 +1,7 @@
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { siteConfig } from "@/config/site";
-import {
-  PRICE_NOTE,
-  RAFFLE_TIERS,
-  RIFAS_PATH,
-  formatRaffleClp,
-} from "@/config/rifas-sorteos";
-import {
-  RIFAS_FAQS,
-  RIFAS_META,
-  type RifasFaq,
-  type RifasSubpage,
-} from "@/content/rifas-sorteos";
+import { PRICE_NOTE, RAFFLE_TIERS, RIFAS_PATH, formatRaffleClp } from "@/config/rifas-sorteos";
+import { RIFAS_FAQS, RIFAS_META, type RifasFaq, type RifasSubpage } from "@/content/rifas-sorteos";
 import { buildAbsoluteUrl } from "@/lib/seo";
 import { getBreadcrumbSchema, getFAQSchema } from "@/lib/schema";
 
@@ -71,38 +62,43 @@ export function buildRifasPillarJsonLd() {
         "@type": "Service",
         "@id": RIFAS_SERVICE_ID,
         name: "Desarrollo de páginas web para rifas, sorteos y stickers digitales",
-        serviceType: "Desarrollo de plataformas web para campañas promocionales y venta de stickers digitales",
+        serviceType:
+          "Desarrollo de plataformas web para campañas promocionales y venta de stickers digitales",
         description: RIFAS_META.description,
         url: pageUrl,
         provider: ORGANIZATION_REF,
         areaServed: { "@type": "Country", name: "Chile" },
         termsOfService: buildAbsoluteUrl("/terminos"),
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          "@id": `${pageUrl}#offers`,
-          name: "Planes de desarrollo de plataformas de rifas y sorteos",
-          itemListElement: RAFFLE_TIERS.map((tier) => ({
-            "@type": "Offer",
-            "@id": `${pageUrl}#${tier.id}`,
-            name: tier.name,
-            description: `${tier.audience} Mensualidad de infraestructura y soporte desde ${formatRaffleClp(tier.monthlyFrom)} + IVA. ${PRICE_NOTE}`,
-            url: `${pageUrl}#planes`,
-            priceCurrency: "CLP",
-            availability: "https://schema.org/InStock",
-            seller: ORGANIZATION_REF,
-            priceSpecification: {
-              "@type": "PriceSpecification",
-              priceCurrency: "CLP",
-              minPrice: tier.developmentFrom,
-              valueAddedTaxIncluded: false,
-            },
-            itemOffered: {
-              "@type": "Service",
-              name: tier.name,
-              provider: ORGANIZATION_REF,
-            },
-          })),
-        },
+        ...(PUBLIC_PRICES_VISIBLE
+          ? {
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                "@id": `${pageUrl}#offers`,
+                name: "Planes de desarrollo de plataformas de rifas y sorteos",
+                itemListElement: RAFFLE_TIERS.map((tier) => ({
+                  "@type": "Offer",
+                  "@id": `${pageUrl}#${tier.id}`,
+                  name: tier.name,
+                  description: `${tier.audience} Mensualidad de infraestructura y soporte desde ${formatRaffleClp(tier.monthlyFrom)} + IVA. ${PRICE_NOTE}`,
+                  url: `${pageUrl}#planes`,
+                  priceCurrency: "CLP",
+                  availability: "https://schema.org/InStock",
+                  seller: ORGANIZATION_REF,
+                  priceSpecification: {
+                    "@type": "PriceSpecification",
+                    priceCurrency: "CLP",
+                    minPrice: tier.developmentFrom,
+                    valueAddedTaxIncluded: false,
+                  },
+                  itemOffered: {
+                    "@type": "Service",
+                    name: tier.name,
+                    provider: ORGANIZATION_REF,
+                  },
+                })),
+              },
+            }
+          : {}),
       },
       faqNode(pageUrl, RIFAS_FAQS),
     ],

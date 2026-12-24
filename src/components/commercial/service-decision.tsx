@@ -3,6 +3,7 @@ import { Container } from "@/components/layout/container";
 import { PLAN_CATALOG, type PlanId } from "@/config/pricing";
 import { OFFER_CONDITIONS } from "@/config/commercial-offer";
 import { planContactHref, serviceLineFor } from "@/lib/commercial/request-context";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 
 export function ServiceDecision({ path }: { path: string }) {
   const systems = serviceLineFor(path) === "sistemas_automatizacion";
@@ -20,7 +21,7 @@ export function ServiceDecision({ path }: { path: string }) {
     >
       <Container>
         <p className="text-xs font-bold tracking-widest text-blue-700 uppercase">
-          Alcance e inversión
+          {PUBLIC_PRICES_VISIBLE ? "Alcance e inversión" : "Alcance"}
         </p>
         <h2
           id="service-decision-title"
@@ -48,8 +49,14 @@ export function ServiceDecision({ path }: { path: string }) {
               className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6"
             >
               <h3 className="text-lg font-bold text-slate-950">{plan.name}</h3>
-              <p className="mt-2 text-xl font-bold text-blue-800">{plan.price}</p>
-              <p className="mt-1 text-xs text-slate-500">Implementación · CLP · IVA no incluido</p>
+              {PUBLIC_PRICES_VISIBLE ? (
+                <>
+                  <p className="mt-2 text-xl font-bold text-blue-800">{plan.price}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Implementación · CLP · IVA no incluido
+                  </p>
+                </>
+              ) : null}
               <p className="mt-4 text-sm leading-6 text-slate-600">{plan.summary}</p>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-slate-700">
                 {plan.features.slice(0, 5).map((f) => (

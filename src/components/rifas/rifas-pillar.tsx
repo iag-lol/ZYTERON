@@ -3,6 +3,8 @@ import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
+import { containsPrice } from "@/lib/public-prices";
 import {
   COMMISSION_NOTE,
   LEGAL_NOTE,
@@ -155,7 +157,9 @@ export function RifasPillar() {
                 {RIFAS_META.directAnswer}
               </p>
               <ul className={styles.highlights} aria-label="Condiciones comerciales destacadas">
-                {RIFAS_HIGHLIGHTS.map((item) => (
+                {RIFAS_HIGHLIGHTS.filter(
+                  (item) => PUBLIC_PRICES_VISIBLE || !containsPrice(item.value),
+                ).map((item) => (
                   <li key={item.label}>
                     <span>{item.label}</span>
                     <b>{item.value}</b>
@@ -173,7 +177,9 @@ export function RifasPillar() {
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Cómo funciona</p>
-            <h2 id="como-funciona-h2">Cómo funciona una plataforma de stickers digitales en campañas autorizadas</h2>
+            <h2 id="como-funciona-h2">
+              Cómo funciona una plataforma de stickers digitales en campañas autorizadas
+            </h2>
             <p className={styles.lead}>
               Un recorrido de ocho pasos, desde la configuración de la campaña hasta la publicación
               transparente del resultado.
@@ -194,14 +200,24 @@ export function RifasPillar() {
       </section>
 
       {/* ------------------------------------------------------------ Planes */}
-      <section id="planes" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="planes-h2">
+      <section
+        id="planes"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="planes-h2"
+      >
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Planes de desarrollo</p>
-            <h2 id="planes-h2">Planes y precios para tu plataforma de rifas y sorteos</h2>
+            <h2 id="planes-h2">
+              {PUBLIC_PRICES_VISIBLE
+                ? "Planes y precios para tu plataforma de rifas y sorteos"
+                : "Planes para tu plataforma de rifas y sorteos"}
+            </h2>
             <p className={styles.lead}>
-              Separamos el desarrollo inicial (pago único) de la mensualidad de infraestructura y soporte, para
-              que sepas qué pagas por construir y qué pagas por operar. {PRICE_NOTE}
+              {PUBLIC_PRICES_VISIBLE
+                ? "Separamos el desarrollo inicial (pago único) de la mensualidad de infraestructura y soporte, para que sepas qué pagas por construir y qué pagas por operar."
+                : "Elige el plan que se ajusta a tu campaña y solicita una cotización sin costo: te respondemos con una propuesta según tu alcance, volumen e integraciones."}{" "}
+              {PUBLIC_PRICES_VISIBLE ? PRICE_NOTE : null}
             </p>
           </div>
           <div className={styles.plans}>
@@ -214,22 +230,24 @@ export function RifasPillar() {
                 {tier.recommended ? <span className={styles.badge}>Recomendado</span> : null}
                 <h3 id={`plan-${tier.id}`}>{tier.name}</h3>
                 <p className={styles.planAudience}>{tier.audience}</p>
-                <div className={styles.priceBlock}>
-                  <span className={styles.priceLabel}>Desarrollo desde</span>
-                  <span className={styles.priceValue}>
-                    {formatRaffleClp(tier.developmentFrom)} <small>+ IVA</small>
-                  </span>
-                  <div className={styles.priceMonthly}>
-                    <span className={styles.priceLabel}>Mensualidad desde</span>
+                {PUBLIC_PRICES_VISIBLE ? (
+                  <div className={styles.priceBlock}>
+                    <span className={styles.priceLabel}>Desarrollo desde</span>
                     <span className={styles.priceValue}>
-                      {formatRaffleClp(tier.monthlyFrom)} <small>+ IVA al mes</small>
+                      {formatRaffleClp(tier.developmentFrom)} <small>+ IVA</small>
                     </span>
-                    <p className={styles.priceSplit}>
-                      Infraestructura desde {formatRaffleClp(tier.infrastructureFrom)} + soporte desde{" "}
-                      {formatRaffleClp(tier.supportFrom)}.
-                    </p>
+                    <div className={styles.priceMonthly}>
+                      <span className={styles.priceLabel}>Mensualidad desde</span>
+                      <span className={styles.priceValue}>
+                        {formatRaffleClp(tier.monthlyFrom)} <small>+ IVA al mes</small>
+                      </span>
+                      <p className={styles.priceSplit}>
+                        Infraestructura desde {formatRaffleClp(tier.infrastructureFrom)} + soporte
+                        desde {formatRaffleClp(tier.supportFrom)}.
+                      </p>
+                    </div>
                   </div>
-                </div>
+                ) : null}
                 <p className={styles.featureLead}>{tier.includesBase ?? "Incluye:"}</p>
                 <ul className={styles.features}>
                   {tier.features.map((feature) => (
@@ -261,19 +279,30 @@ export function RifasPillar() {
             <div className={styles.panel}>
               <h3>Qué se cotiza por separado</h3>
               <p style={{ marginTop: 0 }}>
-                Cuando corresponde, estos conceptos no están dentro del desarrollo ni de la mensualidad:
+                Cuando corresponde, estos conceptos no están dentro del desarrollo ni de la
+                mensualidad:
               </p>
               <CheckList items={SEPARATE_COSTS} />
               <p className={styles.consent} style={{ marginTop: 14 }}>
-                No ofrecemos infraestructura ilimitada, desarrollos ilimitados ni consumos externos gratuitos.
-                Los límites de capacidad se fijan por contrato.
+                No ofrecemos infraestructura ilimitada, desarrollos ilimitados ni consumos externos
+                gratuitos. Los límites de capacidad se fijan por contrato.
               </p>
             </div>
           </div>
 
-          <div id="comparar" className={styles.tableWrap} role="region" aria-label="Tabla comparativa de planes (desplazable)" tabIndex={0}>
+          <div
+            id="comparar"
+            className={styles.tableWrap}
+            role="region"
+            aria-label="Tabla comparativa de planes (desplazable)"
+            tabIndex={0}
+          >
             <table className={styles.table}>
-              <caption>Comparación de los tres planes de desarrollo (valores en CLP, sin IVA)</caption>
+              <caption>
+                {PUBLIC_PRICES_VISIBLE
+                  ? "Comparación de los tres planes de desarrollo (valores en CLP, sin IVA)"
+                  : "Comparación de los tres planes de desarrollo"}
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">Característica</th>
@@ -286,30 +315,34 @@ export function RifasPillar() {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <th scope="row">Desarrollo desde (+ IVA)</th>
-                  {RAFFLE_TIERS.map((tier) => (
-                    <td key={tier.id}>{formatRaffleClp(tier.developmentFrom)}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Mensualidad desde (+ IVA)</th>
-                  {RAFFLE_TIERS.map((tier) => (
-                    <td key={tier.id}>{formatRaffleClp(tier.monthlyFrom)}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Infraestructura administrada desde (+ IVA)</th>
-                  {RAFFLE_TIERS.map((tier) => (
-                    <td key={tier.id}>{formatRaffleClp(tier.infrastructureFrom)}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Soporte y mantenimiento desde (+ IVA)</th>
-                  {RAFFLE_TIERS.map((tier) => (
-                    <td key={tier.id}>{formatRaffleClp(tier.supportFrom)}</td>
-                  ))}
-                </tr>
+                {PUBLIC_PRICES_VISIBLE ? (
+                  <>
+                    <tr>
+                      <th scope="row">Desarrollo desde (+ IVA)</th>
+                      {RAFFLE_TIERS.map((tier) => (
+                        <td key={tier.id}>{formatRaffleClp(tier.developmentFrom)}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Mensualidad desde (+ IVA)</th>
+                      {RAFFLE_TIERS.map((tier) => (
+                        <td key={tier.id}>{formatRaffleClp(tier.monthlyFrom)}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Infraestructura administrada desde (+ IVA)</th>
+                      {RAFFLE_TIERS.map((tier) => (
+                        <td key={tier.id}>{formatRaffleClp(tier.infrastructureFrom)}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th scope="row">Soporte y mantenimiento desde (+ IVA)</th>
+                      {RAFFLE_TIERS.map((tier) => (
+                        <td key={tier.id}>{formatRaffleClp(tier.supportFrom)}</td>
+                      ))}
+                    </tr>
+                  </>
+                ) : null}
                 {COMPARISON.map((row) => (
                   <tr key={row.label}>
                     <th scope="row">{row.label}</th>
@@ -321,13 +354,15 @@ export function RifasPillar() {
               </tbody>
             </table>
           </div>
-          <p className={styles.consent} style={{ marginTop: 12 }}>
-            Más detalle sobre cómo se compone el costo en{" "}
-            <Link href={`${RIFAS_PATH}/precios`} className="text-link">
-              precios de una plataforma de rifas
-            </Link>
-            .
-          </p>
+          {PUBLIC_PRICES_VISIBLE ? (
+            <p className={styles.consent} style={{ marginTop: 12 }}>
+              Más detalle sobre cómo se compone el costo en{" "}
+              <Link href={`${RIFAS_PATH}/precios`} className="text-link">
+                precios de una plataforma de rifas
+              </Link>
+              .
+            </p>
+          ) : null}
         </Container>
       </section>
 
@@ -336,7 +371,9 @@ export function RifasPillar() {
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Beneficios de Zyteron</p>
-            <h2 id="beneficios-h2">Una plataforma propia, sin comisión de Zyteron sobre tus ventas</h2>
+            <h2 id="beneficios-h2">
+              Una plataforma propia, sin comisión de Zyteron sobre tus ventas
+            </h2>
             <p className={styles.lead}>{COMMISSION_NOTE}</p>
           </div>
           <ul className={styles.benefits}>
@@ -351,7 +388,11 @@ export function RifasPillar() {
       </section>
 
       {/* ------------------------------------------------- Panel y operación */}
-      <section id="panel" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="panel-h2">
+      <section
+        id="panel"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="panel-h2"
+      >
         <Container>
           <div className={styles.twoCol}>
             <div>
@@ -359,8 +400,9 @@ export function RifasPillar() {
                 <p className="eyebrow">Administración independiente</p>
                 <h2 id="panel-h2">Panel administrativo propio, desde cualquier dispositivo</h2>
                 <p className={styles.lead}>
-                  Revisa ventas, compradores y avance de cada campaña, exporta tus registros y publica
-                  resultados desde un panel que solo tú controlas, con base de datos independiente.
+                  Revisa ventas, compradores y avance de cada campaña, exporta tus registros y
+                  publica resultados desde un panel que solo tú controlas, con base de datos
+                  independiente.
                 </p>
               </div>
               <CheckList
@@ -385,7 +427,8 @@ export function RifasPillar() {
             <p className="eyebrow">Modalidades de sorteo</p>
             <h2 id="sorteos-h2">Ruleta digital y sorteo «al agua» con resultados verificables</h2>
             <p className={styles.lead}>
-              Dos formas de presentar el sorteo de una campaña autorizada, ambas con registro y trazabilidad.
+              Dos formas de presentar el sorteo de una campaña autorizada, ambas con registro y
+              trazabilidad.
             </p>
           </div>
           <div className={styles.twoCol}>
@@ -425,14 +468,21 @@ export function RifasPillar() {
       </section>
 
       {/* ---------------------------------------------------- Comunicaciones */}
-      <section id="comunicaciones" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="comunicaciones-h2">
+      <section
+        id="comunicaciones"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="comunicaciones-h2"
+      >
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Correo y WhatsApp</p>
-            <h2 id="comunicaciones-h2">Comunicaciones automáticas con correo transaccional y WhatsApp oficial</h2>
+            <h2 id="comunicaciones-h2">
+              Comunicaciones automáticas con correo transaccional y WhatsApp oficial
+            </h2>
             <p className={styles.lead}>
-              Cada compra genera mensajes automáticos para el comprador. Evaluamos proveedores transaccionales
-              compatibles con la actividad; WhatsApp se integra solo mediante la API oficial.
+              Cada compra genera mensajes automáticos para el comprador. Evaluamos proveedores
+              transaccionales compatibles con la actividad; WhatsApp se integra solo mediante la API
+              oficial.
             </p>
           </div>
           <div className={styles.twoCol}>
@@ -444,8 +494,8 @@ export function RifasPillar() {
               <h3>WhatsApp Business API</h3>
               <CheckList items={RIFAS_WHATSAPP_ITEMS} />
               <p className={styles.consent} style={{ marginTop: 14 }}>
-                Integración incluida en el Plan Empresarial o como adicional, sujeta a aprobación del
-                proveedor. Los mensajes sobre los límites contratados se cobran por separado.
+                Integración incluida en el Plan Empresarial o como adicional, sujeta a aprobación
+                del proveedor. Los mensajes sobre los límites contratados se cobran por separado.
               </p>
             </div>
           </div>
@@ -459,8 +509,8 @@ export function RifasPillar() {
             <p className="eyebrow">Seguridad y cumplimiento</p>
             <h2 id="seguridad-h2">Seguridad, trazabilidad y responsabilidades claras</h2>
             <p className={styles.lead}>
-              Zyteron actúa exclusivamente como proveedor tecnológico. Estas son las medidas técnicas que
-              aplicamos y las condiciones que debe cumplir una campaña antes de operar.
+              Zyteron actúa exclusivamente como proveedor tecnológico. Estas son las medidas
+              técnicas que aplicamos y las condiciones que debe cumplir una campaña antes de operar.
             </p>
           </div>
           <div className={styles.twoCol}>
@@ -480,18 +530,25 @@ export function RifasPillar() {
       </section>
 
       {/* ---------------------------------------------------------- Cobertura */}
-      <section id="cobertura" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="cobertura-h2">
+      <section
+        id="cobertura"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="cobertura-h2"
+      >
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Cobertura en todo Chile</p>
-            <h2 id="cobertura-h2">Servicio tecnológico a distancia para organizadores de todo Chile</h2>
+            <h2 id="cobertura-h2">
+              Servicio tecnológico a distancia para organizadores de todo Chile
+            </h2>
             <p className={styles.lead}>
-              Trabajamos de forma remota con organizadores de cualquier región. Zyteron SpA tiene su oficina en
-              Providencia, Santiago; no operamos sucursales en otras ciudades.
+              Trabajamos de forma remota con organizadores de cualquier región. Zyteron SpA tiene su
+              oficina en Providencia, Santiago; no operamos sucursales en otras ciudades.
             </p>
             <p className={styles.regions}>
-              Atendemos, entre otras, a Santiago, Antofagasta, Iquique, La Serena, Coquimbo, Valparaíso,
-              Viña del Mar, Rancagua, Talca, Chillán, Concepción, Temuco, Valdivia, Puerto Montt y Punta Arenas.
+              Atendemos, entre otras, a Santiago, Antofagasta, Iquique, La Serena, Coquimbo,
+              Valparaíso, Viña del Mar, Rancagua, Talca, Chillán, Concepción, Temuco, Valdivia,
+              Puerto Montt y Punta Arenas.
             </p>
           </div>
         </Container>
@@ -516,7 +573,11 @@ export function RifasPillar() {
       </section>
 
       {/* -------------------------------------------------- Enlaces internos */}
-      <section id="mas-informacion" className={`${styles.section} ${styles.sectionAlt}`} aria-labelledby="mas-h2">
+      <section
+        id="mas-informacion"
+        className={`${styles.section} ${styles.sectionAlt}`}
+        aria-labelledby="mas-h2"
+      >
         <Container>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Profundiza</p>
@@ -553,8 +614,8 @@ export function RifasPillar() {
               <p className="eyebrow">Cotización</p>
               <h2 id="cotizar-h2">Cotiza tu plataforma de rifas, sorteos y stickers digitales</h2>
               <p className={styles.lead}>
-                Cuéntanos qué necesitas y el equipo comercial de Zyteron te responderá con una propuesta por
-                escrito. No cobramos comisión sobre tus ventas.
+                Cuéntanos qué necesitas y el equipo comercial de Zyteron te responderá con una
+                propuesta por escrito. No cobramos comisión sobre tus ventas.
               </p>
               <div className={styles.notice}>
                 <strong>{siteConfig.legalName}</strong>
@@ -567,7 +628,8 @@ export function RifasPillar() {
                 <Link href="/politica-editorial" className="text-link">
                   política editorial
                 </Link>
-                . Última actualización: <time dateTime={RIFAS_LAST_UPDATED}>{RIFAS_LAST_UPDATED_LABEL}</time>.
+                . Última actualización:{" "}
+                <time dateTime={RIFAS_LAST_UPDATED}>{RIFAS_LAST_UPDATED_LABEL}</time>.
               </div>
             </div>
             <RifasQuoteForm origin="pilar-rifas-sorteos" />

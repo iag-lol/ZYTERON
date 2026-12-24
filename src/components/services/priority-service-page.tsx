@@ -25,6 +25,7 @@ import { siteConfig } from "@/config/site";
 import type { PriorityServicePage } from "@/content/priority-service-pages";
 import { getBreadcrumbs } from "@/lib/schema";
 import { buildFaqJsonLd, buildServiceJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+import { PUBLIC_PRICES_VISIBLE, QUOTE_REQUEST_PATH } from "@/config/price-visibility";
 
 const WHATSAPP_URL = `${siteConfig.social.whatsapp}?text=Hola%20Zyteron%2C%20quiero%20cotizar%20una%20soluci%C3%B3n%20para%20mi%20empresa.`;
 
@@ -296,12 +297,14 @@ export function PriorityServicePageTemplate({ page }: Props) {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                href="/planes"
-                className="block rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-700 hover:bg-slate-100"
-              >
-                Ver planes y valores referenciales
-              </Link>
+              {PUBLIC_PRICES_VISIBLE ? (
+                <Link
+                  href="/planes"
+                  className="block rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-700 hover:bg-slate-100"
+                >
+                  Ver planes y valores referenciales
+                </Link>
+              ) : null}
               <Link
                 href="/faq"
                 className="block rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-700 hover:bg-slate-100"
@@ -319,66 +322,92 @@ export function PriorityServicePageTemplate({ page }: Props) {
         </Container>
       </section>
 
-      <section className="bg-white pb-16">
-        <Container className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-          <article className="card-premium p-6">
-            <p className="text-xs font-bold tracking-widest text-blue-600 uppercase">
-              Inversión referencial
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
-              Precios desde, publicados y sin sorpresas
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Publicamos valores base para que compares con información real antes de conversar con
-              nosotros. Cada proyecto se confirma con una cotización formal según alcance.
-            </p>
-            <div className="mt-5 grid gap-3">
-              {pricingItems.map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4"
-                >
-                  <div className="flex flex-wrap items-end justify-between gap-2">
-                    <h3 className="text-base font-extrabold text-slate-900">{item.name}</h3>
-                    <p className="text-base font-extrabold text-blue-700">{item.price}</p>
+      {PUBLIC_PRICES_VISIBLE ? (
+        <section className="bg-white pb-16">
+          <Container className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+            <article className="card-premium p-6">
+              <p className="text-xs font-bold tracking-widest text-blue-600 uppercase">
+                Inversión referencial
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                Precios desde, publicados y sin sorpresas
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Publicamos valores base para que compares con información real antes de conversar
+                con nosotros. Cada proyecto se confirma con una cotización formal según alcance.
+              </p>
+              <div className="mt-5 grid gap-3">
+                {pricingItems.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4"
+                  >
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <h3 className="text-base font-extrabold text-slate-900">{item.name}</h3>
+                      <p className="text-base font-extrabold text-blue-700">{item.price}</p>
+                    </div>
+                    {item.note ? (
+                      <p className="mt-1 text-xs leading-relaxed text-slate-500">{item.note}</p>
+                    ) : null}
                   </div>
-                  {item.note ? (
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">{item.note}</p>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </article>
+                ))}
+              </div>
+            </article>
 
-          <aside className="card-premium p-6">
-            <h3 className="text-lg font-extrabold text-slate-900">
-              ¿Quieres un valor para tu caso?
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              En el cotizador seleccionas lo que necesitas y recibes un estimado inmediato. También
-              puedes revisar el detalle completo de planes, adicionales y mantención.
-            </p>
-            <div className="mt-4 grid gap-2">
+            <aside className="card-premium p-6">
+              <h3 className="text-lg font-extrabold text-slate-900">
+                ¿Quieres un valor para tu caso?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                En el cotizador seleccionas lo que necesitas y recibes un estimado inmediato.
+                También puedes revisar el detalle completo de planes, adicionales y mantención.
+              </p>
+              <div className="mt-4 grid gap-2">
+                <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
+                  <Link href="/cotizador">
+                    Cotizar mi proyecto <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-slate-300 text-slate-800 hover:bg-slate-50"
+                >
+                  <Link href="/planes">Ver todos los planes y precios</Link>
+                </Button>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                Valores referenciales expresados desde el precio indicado, sin IVA incluido. El
+                precio final depende del alcance real del proyecto.
+              </p>
+            </aside>
+          </Container>
+        </section>
+      ) : (
+        <section className="bg-white pb-16">
+          <Container>
+            <article className="card-premium flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold tracking-widest text-blue-600 uppercase">
+                  Cotización
+                </p>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                  Recibe una propuesta para tu caso
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Cada proyecto se confirma con una cotización formal según su alcance real.
+                  Cuéntanos qué necesitas y te respondemos con una propuesta clara, sin compromiso.
+                </p>
+              </div>
               <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
-                <Link href="/cotizador">
-                  Cotizar mi proyecto <ArrowRight className="h-4 w-4" />
+                <Link href={QUOTE_REQUEST_PATH}>
+                  Solicitar cotización <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-slate-300 text-slate-800 hover:bg-slate-50"
-              >
-                <Link href="/planes">Ver todos los planes y precios</Link>
-              </Button>
-            </div>
-            <p className="mt-4 text-xs leading-relaxed text-slate-500">
-              Valores referenciales expresados desde el precio indicado, sin IVA incluido. El precio
-              final depende del alcance real del proyecto.
-            </p>
-          </aside>
-        </Container>
-      </section>
+            </article>
+          </Container>
+        </section>
+      )}
 
       <section className="section-alt py-16">
         <Container className="space-y-5">

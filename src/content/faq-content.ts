@@ -5,6 +5,7 @@ import {
   FLEET_SOFTWARE_OFFER,
 } from "@/config/pricing";
 
+import { publicContent } from "@/lib/public-prices";
 /** Formatea un monto CLP con separador de miles chileno: 79990 → "$79.990". */
 const clp = (amount: number) => `$${amount.toLocaleString("es-CL")}`;
 
@@ -16,7 +17,7 @@ export type FaqCategory = {
   }[];
 };
 
-export const faqCategories: FaqCategory[] = [
+const RAW_faqCategories: FaqCategory[] = [
   {
     title: "Elegir una solución",
     items: [
@@ -132,5 +133,8 @@ export const faqCategories: FaqCategory[] = [
     ],
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const faqCategories: FaqCategory[] = publicContent(RAW_faqCategories);
+
 
 export const flatFaqItems = faqCategories.flatMap((category) => category.items);

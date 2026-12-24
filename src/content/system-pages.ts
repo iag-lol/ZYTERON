@@ -1,5 +1,6 @@
 import { FLEET_SOFTWARE_OFFER } from "@/config/pricing";
 
+import { publicContent } from "@/lib/public-prices";
 /**
  * Subpáginas de sistemas web. Son proyectos de mayor ticket con intención de
  * búsqueda propia y distinta a /sistemas-web, que actúa como hub del cluster.
@@ -36,7 +37,7 @@ export type SystemPage = {
   finalCtaCopy: string;
 };
 
-export const systemPages: SystemPage[] = [
+const RAW_systemPages: SystemPage[] = [
   {
     slug: "gestion-personas",
     path: "/sistemas-web/gestion-personas",
@@ -407,6 +408,9 @@ export const systemPages: SystemPage[] = [
       "Cuéntanos cuántos vehículos tienes y cómo llevas hoy las mantenciones. Te proponemos un alcance por etapas, partiendo por alertas de vencimiento y mantención preventiva.",
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const systemPages: SystemPage[] = publicContent(RAW_systemPages);
+
 
 export function getSystemPageBySlug(slug: string) {
   return systemPages.find((page) => page.slug === slug);

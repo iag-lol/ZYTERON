@@ -5,6 +5,7 @@ import {
   SERVICE_PRICE_AMOUNTS,
 } from "@/config/pricing";
 
+import { publicContent } from "@/lib/public-prices";
 /** Formatea un monto CLP con separador de miles chileno: 79990 → "$79.990". */
 const clp = (amount: number) => `$${amount.toLocaleString("es-CL")}`;
 
@@ -110,7 +111,7 @@ const commonRelatedLinks: SeoServiceRelatedLink[] = [
   },
 ];
 
-export const seoServicePages: SeoServicePage[] = [
+const RAW_seoServicePages: SeoServicePage[] = [
   {
     slug: "catalogos-digitales",
     path: "/catalogos-digitales",
@@ -1033,6 +1034,9 @@ export const seoServicePages: SeoServicePage[] = [
       "Descríbenos el problema o necesidad y te orientamos con una ruta de soporte clara, priorizada y ejecutable.",
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const seoServicePages: SeoServicePage[] = publicContent(RAW_seoServicePages);
+
 
 export function getSeoServicePageBySlug(slug: string) {
   return seoServicePages.find((page) => page.slug === slug);

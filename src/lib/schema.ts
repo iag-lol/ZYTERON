@@ -1,3 +1,4 @@
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { siteConfig } from "@/config/site";
 import { getAbsoluteOgImageUrl } from "@/config/og";
 
@@ -270,7 +271,7 @@ export function getLocalBusinessSchema({
     image: buildAbsoluteUrl("/og/soluciones-digitales.png"),
     telephone: siteConfig.contact.phone,
     email: siteConfig.contact.email,
-    priceRange: siteConfig.business.priceRange,
+    ...(PUBLIC_PRICES_VISIBLE ? { priceRange: siteConfig.business.priceRange } : {}),
     foundingDate: siteConfig.foundingDate,
     ...publicLocation,
     openingHoursSpecification: [
@@ -323,7 +324,7 @@ export function getServiceSchema({
       url: siteConfig.url,
       logo: `${siteConfig.url}/logo.svg`,
     },
-    ...(offers?.length
+    ...(PUBLIC_PRICES_VISIBLE && offers?.length
       ? {
           offers: {
             "@type": "OfferCatalog",

@@ -8,13 +8,17 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildWebPageJsonLd, createPageMetadata } from "@/lib/seo";
 import { CommercialQuoteBuilder } from "@/components/forms/commercial-quote-builder";
+import { ContactLeadForm } from "@/components/forms/contact-lead-form";
 import { PLAN_PRICE_AMOUNTS, clp } from "@/config/pricing";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 
 const BASIC_WEB_PRICE = clp(PLAN_PRICE_AMOUNTS["web-basica"]);
 
 export const metadata: Metadata = createPageMetadata({
   title: "Cotizar desarrollo web y software a medida en Chile",
-  description: `Solicita una propuesta para tu web, software o automatización en Chile. Si necesitas una web de presentación, compara planes desde ${BASIC_WEB_PRICE} + IVA o calcula una referencia.`,
+  description: PUBLIC_PRICES_VISIBLE
+    ? `Solicita una propuesta para tu web, software o automatización en Chile. Si necesitas una web de presentación, compara planes desde ${BASIC_WEB_PRICE} + IVA o calcula una referencia.`
+    : "Solicita una cotización sin costo para tu web, software o automatización en Chile. Cuéntanos tu proyecto y te enviamos una propuesta con alcance, plazos y condiciones.",
   path: "/cotizador",
 });
 
@@ -24,7 +28,7 @@ export default async function CotizadorPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { config } = await searchParams;
-  if (typeof config === "string" && decodeSelection(config))
+  if (PUBLIC_PRICES_VISIBLE && typeof config === "string" && decodeSelection(config))
     return <CalculatorRequest config={config} key={config} />;
   return (
     <main className="bg-white">
@@ -33,8 +37,9 @@ export default async function CotizadorPage({
         data={buildWebPageJsonLd({
           path: "/cotizador",
           title: "Cotización de desarrollo web y software a medida",
-          description:
-            "Calculadora de referencia, paquetes web y solicitud de propuesta personalizada para empresas en Chile.",
+          description: PUBLIC_PRICES_VISIBLE
+            ? "Calculadora de referencia, paquetes web y solicitud de propuesta personalizada para empresas en Chile."
+            : "Solicitud de cotización personalizada de desarrollo web y software a medida para empresas en Chile.",
           breadcrumbs: [
             { name: "Inicio", path: "/" },
             { name: "Cotizador", path: "/cotizador" },
@@ -44,7 +49,7 @@ export default async function CotizadorPage({
 
       <section className="bg-hero-pattern commercial-intro relative overflow-hidden border-b border-slate-200 py-8 sm:py-12">
         <Container className="space-y-5 text-center">
-          {config !== undefined && (
+          {PUBLIC_PRICES_VISIBLE && config !== undefined && (
             <p role="alert" className="rounded-xl bg-amber-50 p-3 text-amber-900">
               No pudimos recuperar esa selección.{" "}
               <Link className="underline" href="/calculadora-precio-pagina-web#calculadora">
@@ -60,17 +65,25 @@ export default async function CotizadorPage({
             Cotiza tu web, software o automatización en Chile
           </h1>
           <p className="mx-auto max-w-3xl text-base text-slate-600 sm:text-lg">
-            Una web de presentación de una página parte desde {BASIC_WEB_PRICE} + IVA. Estima el
-            presupuesto según lo que necesitas o solicita una propuesta con alcance y condiciones
-            para tu proyecto.
+            {PUBLIC_PRICES_VISIBLE
+              ? `Una web de presentación de una página parte desde ${BASIC_WEB_PRICE} + IVA. Estima el presupuesto según lo que necesitas o solicita una propuesta con alcance y condiciones para tu proyecto.`
+              : "Cuéntanos qué necesitas y te enviamos una propuesta a tu medida, con alcance, plazos y condiciones claras. La cotización es gratuita y sin compromiso."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
-              <Link href="/calculadora-precio-pagina-web">Calcular mi precio</Link>
-            </Button>
-            <Button asChild variant="outline" className="font-semibold">
-              <Link href="#solicitud">Cotización a medida</Link>
-            </Button>
+            {PUBLIC_PRICES_VISIBLE ? (
+              <>
+                <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
+                  <Link href="/calculadora-precio-pagina-web">Calcular mi precio</Link>
+                </Button>
+                <Button asChild variant="outline" className="font-semibold">
+                  <Link href="#solicitud">Cotización a medida</Link>
+                </Button>
+              </>
+            ) : (
+              <Button asChild className="bg-blue-700 font-bold text-white hover:bg-blue-800">
+                <Link href="#solicitud">Solicitar cotización</Link>
+              </Button>
+            )}
             <a
               href={
                 siteConfig.social.whatsapp +
@@ -96,22 +109,24 @@ export default async function CotizadorPage({
               </h2>
               <p className="text-sm leading-relaxed text-slate-600">
                 Para una web con requisitos propios, software, automatización o soporte, completa el
-                formulario con tu necesidad. El presupuesto final se define según el alcance.
+                formulario con tu necesidad. La propuesta se define según el alcance.
               </p>
             </div>
-            <CommercialQuoteBuilder />
+            {PUBLIC_PRICES_VISIBLE ? <CommercialQuoteBuilder /> : <ContactLeadForm />}
           </div>
-          <div className="manual-custom">
-            <h2>¿Prefieres configurar un paquete web?</h2>
-            <p>
-              Revisa un plan web, catálogo o ecommerce con adicionales, alcance y plazo. Este
-              recorrido solicita tus datos de contacto para guardar la cotización antes de
-              configurar el paquete.
-            </p>
-            <Link href="/cotizador/manual" className="design-button">
-              Configurar y guardar mi cotización
-            </Link>
-          </div>
+          {PUBLIC_PRICES_VISIBLE ? (
+            <div className="manual-custom">
+              <h2>¿Prefieres configurar un paquete web?</h2>
+              <p>
+                Revisa un plan web, catálogo o ecommerce con adicionales, alcance y plazo. Este
+                recorrido solicita tus datos de contacto para guardar la cotización antes de
+                configurar el paquete.
+              </p>
+              <Link href="/cotizador/manual" className="design-button">
+                Configurar y guardar mi cotización
+              </Link>
+            </div>
+          ) : null}
           <div className="manual-custom">
             <h2>¿Tu proyecto es una plataforma de rifas o sorteos?</h2>
             <p>

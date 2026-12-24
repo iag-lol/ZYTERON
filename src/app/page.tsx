@@ -1,4 +1,6 @@
 import { HomeQuotePreview } from "@/components/manual-quote/home-preview";
+import { HomeQuoteRequest } from "@/components/manual-quote/home-quote-request";
+import { PUBLIC_PRICES_VISIBLE, QUOTE_REQUEST_PATH } from "@/config/price-visibility";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -34,7 +36,9 @@ export const metadata: Metadata = {
   ...createPageMetadata({
     title: "Páginas web y desarrollo de software a medida en Chile",
     description:
-      `Páginas web en Chile. ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Calcula el precio de tu sitio, tienda online o sistema y cotiza por WhatsApp con Zyteron.`,
+      PUBLIC_PRICES_VISIBLE
+        ? `Páginas web en Chile. ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Calcula el precio de tu sitio, tienda online o sistema y cotiza por WhatsApp con Zyteron.`
+        : "Páginas web, tiendas online y software a medida en Chile. Solicita tu cotización sin costo y recibe una propuesta con alcance, plazos y condiciones claras.",
     path: "/",
   }),
   // Verificación de propiedad del perfil de negocio: sólo en la portada.
@@ -100,7 +104,9 @@ const faqs = [
   },
   {
     q: "¿Cuánto cuesta una página web profesional?",
-    a: `Web Básica: ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Plan Pyme: ${fromPrice(PLAN_PRICE_AMOUNTS.pyme)}. Plan Empresa: ${fromPrice(PLAN_PRICE_AMOUNTS.empresa)}. Cada alternativa tiene un alcance diferente; la cotización confirma páginas, contenidos, revisiones e integraciones.`,
+    a: PUBLIC_PRICES_VISIBLE
+      ? `Web Básica: ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}. Plan Pyme: ${fromPrice(PLAN_PRICE_AMOUNTS.pyme)}. Plan Empresa: ${fromPrice(PLAN_PRICE_AMOUNTS.empresa)}. Cada alternativa tiene un alcance diferente; la cotización confirma páginas, contenidos, revisiones e integraciones.`
+      : "Depende del alcance: páginas, contenidos, funciones e integraciones. Solicita una cotización sin costo y te enviamos una propuesta con alcance, plazos y condiciones antes de contratar.",
   },
   {
     q: "¿Cuánto demora la entrega?",
@@ -108,7 +114,9 @@ const faqs = [
   },
   {
     q: "¿Qué diferencia un catálogo WhatsApp de una tienda con pagos?",
-    a: `El catálogo permite consultar productos y preparar un pedido para coordinarlo por WhatsApp, desde $${PLAN_PRICE_AMOUNTS.catalogo.toLocaleString("es-CL")} + IVA. El ecommerce incorpora carrito y pasarela de pago, ${fromPrice(PLAN_PRICE_AMOUNTS.ecommerce)}. Comisiones, contrato con la pasarela y operación del despacho se revisan por separado.`,
+    a: PUBLIC_PRICES_VISIBLE
+      ? `El catálogo permite consultar productos y preparar un pedido para coordinarlo por WhatsApp, desde $${PLAN_PRICE_AMOUNTS.catalogo.toLocaleString("es-CL")} + IVA. El ecommerce incorpora carrito y pasarela de pago, ${fromPrice(PLAN_PRICE_AMOUNTS.ecommerce)}. Comisiones, contrato con la pasarela y operación del despacho se revisan por separado.`
+      : "El catálogo permite consultar productos y preparar un pedido para coordinarlo por WhatsApp. El ecommerce incorpora carrito y pasarela de pago. Comisiones, contrato con la pasarela y operación del despacho se revisan por separado.",
   },
   { q: "¿Qué se paga después de publicar?", a: OFFER_CONDITIONS.recurring },
   { q: "¿Cómo se definen la titularidad, la entrega y el soporte?", a: OFFER_CONDITIONS.ownership },
@@ -217,15 +225,23 @@ export default async function Home() {
             </h1>
             <div className="hero-bottom">
               <p className="hero-note hero-in" style={heroDelay(150)}>
-                Web de una página · {fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}
+                {PUBLIC_PRICES_VISIBLE
+                  ? `Web de una página · ${fromPrice(PLAN_PRICE_AMOUNTS["web-basica"])}`
+                  : "Cotización gratuita y sin compromiso"}
               </p>
               <div className="hero-intro hero-in" style={heroDelay(220)}>
                 <p>
-                  Muestra tus servicios, recibe pedidos o automatiza tu negocio. Calcula cuánto cuesta tu proyecto y envíanos tu selección para recibir una propuesta.
+                  {PUBLIC_PRICES_VISIBLE
+                    ? "Muestra tus servicios, recibe pedidos o automatiza tu negocio. Calcula cuánto cuesta tu proyecto y envíanos tu selección para recibir una propuesta."
+                    : "Muestra tus servicios, recibe pedidos o automatiza tu negocio. Cuéntanos tu proyecto y recibe una propuesta a tu medida, con alcance, plazos y condiciones claras."}
                 </p>
                 <div className="hero-actions">
-                  <Link href="/calculadora-precio-pagina-web#calculadora" className="design-button">
-                    Calcular mi precio <ArrowRight size={18} />
+                  <Link
+                    href={PUBLIC_PRICES_VISIBLE ? "/calculadora-precio-pagina-web#calculadora" : QUOTE_REQUEST_PATH}
+                    className="design-button"
+                  >
+                    {PUBLIC_PRICES_VISIBLE ? "Calcular mi precio" : "Solicitar cotización"}{" "}
+                    <ArrowRight size={18} />
                   </Link>
                   <a href={siteConfig.social.whatsapp+"?text="+encodeURIComponent("Hola Zyteron, quiero cotizar un proyecto para mi negocio.")} target="_blank" rel="noopener noreferrer" className="text-link">
                     Cotizar por WhatsApp <ArrowUpRight size={16} />
@@ -242,7 +258,7 @@ export default async function Home() {
           <HeroVisual />
         </Container>
       </section>
-      <HomeQuotePreview />
+      {PUBLIC_PRICES_VISIBLE ? <HomeQuotePreview /> : <HomeQuoteRequest />}
       <section id="proyectos" className="work-section">
         <Container>
           <div className="section-heading">
@@ -332,16 +348,21 @@ export default async function Home() {
                 mantenimiento, licencias, renovaciones y consumos externos. Define responsables,
                 plazos y entregables por etapa.
               </p>
-              <Link id="planes" href="/planes" className="text-link mt-4">
-                Revisar precios y alcances <ArrowUpRight size={17} />
+              <Link
+                id="planes"
+                href={PUBLIC_PRICES_VISIBLE ? "/planes" : QUOTE_REQUEST_PATH}
+                className="text-link mt-4"
+              >
+                {PUBLIC_PRICES_VISIBLE ? "Revisar precios y alcances" : "Solicitar cotización"}{" "}
+                <ArrowUpRight size={17} />
               </Link>
             </div>
             <div className="impl-details">
               <p>
                 <strong>Sistemas empresariales. </strong>
-                {fromPrice(PLAN_PRICE_AMOUNTS.sistema)} como referencia del Sistema Web Profesional:
-                usuarios, registros, roles, panel y reportes. Módulos, datos, migración e
-                integraciones modifican el presupuesto.
+                {PUBLIC_PRICES_VISIBLE
+                  ? `${fromPrice(PLAN_PRICE_AMOUNTS.sistema)} como referencia del Sistema Web Profesional: usuarios, registros, roles, panel y reportes. Módulos, datos, migración e integraciones modifican el presupuesto.`
+                  : "Sistema Web Profesional con usuarios, registros, roles, panel y reportes. Módulos, datos, migración e integraciones definen el alcance y la propuesta."}
               </p>
               <p>{OFFER_CONDITIONS.recurring}</p>
               <p>{OFFER_CONDITIONS.delivery}</p>

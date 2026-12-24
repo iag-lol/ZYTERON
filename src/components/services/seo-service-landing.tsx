@@ -14,6 +14,7 @@ import {
   type CaseListItem,
 } from "@/lib/content/cases-merge";
 import { buildFaqJsonLd, buildServiceJsonLd, buildWebPageJsonLd } from "@/lib/seo";
+import { PUBLIC_PRICES_VISIBLE, QUOTE_REQUEST_PATH } from "@/config/price-visibility";
 
 const WHATSAPP_PHONE = siteConfig.contact.phone.replace(/\D/g, "");
 
@@ -445,15 +446,15 @@ function formatClp(value: number) {
 
 export async function SeoServiceLanding({ page }: Props) {
   const deepContent = deepContentBySlug[page.slug];
-  const plans:Record<string,string>={
-    "desarrollo-web":"web-basica",
-    "paginas-web-para-pymes":"pyme",
-    "paginas-web-para-empresas":"empresa",
-    "tiendas-online":"ecommerce",
-    "catalogos-digitales":"catalogo",
-    "sistemas-web":"sistema",
+  const plans: Record<string, string> = {
+    "desarrollo-web": "web-basica",
+    "paginas-web-para-pymes": "pyme",
+    "paginas-web-para-empresas": "empresa",
+    "tiendas-online": "ecommerce",
+    "catalogos-digitales": "catalogo",
+    "sistemas-web": "sistema",
   };
-  const estimatePlan=plans[page.slug];
+  const estimatePlan = plans[page.slug];
   const serviceLabel = deepContent?.serviceLabel ?? page.navLabel.toLowerCase();
   // Evidencia comercial: casos publicados en Supabase (admin /casos). Si la
   // consulta falla o aún no hay casos, la sección muestra un fallback a /demos.
@@ -491,7 +492,7 @@ export async function SeoServiceLanding({ page }: Props) {
           name: page.heroTitle,
           description: page.metaDescription,
           serviceType: page.serviceType,
-          offers: deepContent ? [deepContent.offer] : undefined,
+          offers: PUBLIC_PRICES_VISIBLE && deepContent ? [deepContent.offer] : undefined,
         })}
       />
       <JsonLd id={`${page.slug}-faq-schema`} data={buildFaqJsonLd(page.faqs)} />
@@ -552,9 +553,19 @@ export async function SeoServiceLanding({ page }: Props) {
                   variant="outline"
                   className="border-slate-300 text-slate-800 hover:bg-slate-50"
                 >
-                  <Link href={estimatePlan ? "/calculadora-precio-pagina-web?plan="+estimatePlan+"#calculadora" : "/planes"}>
-                    {estimatePlan ? "Calcular precio sin registro" : "Ver planes"}
-                  </Link>
+                  {PUBLIC_PRICES_VISIBLE ? (
+                    <Link
+                      href={
+                        estimatePlan
+                          ? "/calculadora-precio-pagina-web?plan=" + estimatePlan + "#calculadora"
+                          : "/planes"
+                      }
+                    >
+                      {estimatePlan ? "Calcular precio sin registro" : "Ver planes"}
+                    </Link>
+                  ) : (
+                    <Link href={QUOTE_REQUEST_PATH}>Solicitar cotización</Link>
+                  )}
                 </Button>
                 <Button
                   asChild
@@ -612,7 +623,7 @@ export async function SeoServiceLanding({ page }: Props) {
                 Atendemos proyectos para pymes, emprendedores y empresas de Santiago, Región
                 Metropolitana y distintas regiones de Chile.
               </p>
-              {deepContent ? (
+              {PUBLIC_PRICES_VISIBLE && deepContent ? (
                 <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
                   <p className="text-xs font-bold tracking-widest text-blue-700 uppercase">
                     Inversión referencial
@@ -632,7 +643,7 @@ export async function SeoServiceLanding({ page }: Props) {
                   href={`/cotizador?tipo=${page.slug === "sistemas-web" ? "sistema-web" : page.slug === "tiendas-online" ? "tienda-online" : page.slug === "catalogos-digitales" ? "catalogo" : page.slug === "automatizacion" ? "automatizacion" : page.slug === "soporte-ti" ? "soporte-ti" : "web-profesional"}&servicio=${page.slug}&origen=servicio`}
                   className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-blue-200 hover:bg-white"
                 >
-                  Ir al cotizador
+                  {PUBLIC_PRICES_VISIBLE ? "Ir al cotizador" : "Solicitar cotización"}
                 </Link>
                 <Link
                   href={`/contacto?servicio=${page.slug}`}

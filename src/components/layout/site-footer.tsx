@@ -2,10 +2,14 @@ import Link from "next/link";
 import { Container } from "./container";
 import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { PUBLIC_PRICES_VISIBLE, QUOTE_REQUEST_PATH } from "@/config/price-visibility";
 
 const WHATSAPP_URL = `${siteConfig.social.whatsapp}?text=Hola%20Zyteron%2C%20quiero%20conversar%20sobre%20un%20proyecto%20digital.`;
 
 const COPYRIGHT_YEAR = 2026;
+
+/** Enlaces que llevan a precios: se ocultan mientras el interruptor esté apagado. */
+const PRICE_LINKS = new Set(["/calculadora-precio-pagina-web", "/cotizador/manual", "/planes"]);
 
 const footerColumns = [
   {
@@ -21,7 +25,10 @@ const footerColumns = [
       { label: "Landing pages", href: "/servicios/landing-pages-para-empresas" },
       { label: "Calculadora de precio", href: "/calculadora-precio-pagina-web" },
       { label: "Cotizar y comprar online", href: "/cotizador/manual" },
-      { label: "Cotización a medida", href: "/cotizador" },
+      {
+        label: PUBLIC_PRICES_VISIBLE ? "Cotización a medida" : "Solicitar cotización",
+        href: QUOTE_REQUEST_PATH,
+      },
     ],
   },
   {
@@ -104,11 +111,13 @@ export function SiteFooter() {
             <div key={column.title}>
               <h3>{column.title}</h3>
               <ul>
-                {column.items.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href}>{item.label}</Link>
-                  </li>
-                ))}
+                {column.items
+                  .filter((item) => PUBLIC_PRICES_VISIBLE || !PRICE_LINKS.has(item.href))
+                  .map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href}>{item.label}</Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}

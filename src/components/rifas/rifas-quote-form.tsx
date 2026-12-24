@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RAFFLE_TIERS, formatRaffleClp } from "@/config/rifas-sorteos";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { siteConfig } from "@/config/site";
 import {
   trackAnalyticsEvent,
@@ -203,9 +204,14 @@ export function RifasQuoteForm({ origin, defaultPlan = "rifa-profesional" }: Pro
     return (
       <div role="status" className={`${styles.formStatus} ${styles.formOk}`}>
         <strong>Solicitud recibida.</strong> Tu referencia es <b>{state.reference}</b>. El equipo
-        comercial revisará tu solicitud y te responderá por correo o WhatsApp en horario de
-        atención ({siteConfig.business.hoursDisplay}). Si es urgente, escríbenos a{" "}
-        <a href={`${siteConfig.social.whatsapp}?text=${encodeURIComponent(`Hola Zyteron, envié la solicitud ${state.reference} para mi plataforma de rifas y sorteos.`)}`} target="_blank" rel="noopener noreferrer" data-analytics-event="click_whatsapp">
+        comercial revisará tu solicitud y te responderá por correo o WhatsApp en horario de atención
+        ({siteConfig.business.hoursDisplay}). Si es urgente, escríbenos a{" "}
+        <a
+          href={`${siteConfig.social.whatsapp}?text=${encodeURIComponent(`Hola Zyteron, envié la solicitud ${state.reference} para mi plataforma de rifas y sorteos.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics-event="click_whatsapp"
+        >
           WhatsApp
         </a>
         .
@@ -216,39 +222,81 @@ export function RifasQuoteForm({ origin, defaultPlan = "rifa-profesional" }: Pro
   const disabled = state.status === "sending";
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} onFocusCapture={markStarted} noValidate aria-describedby="rifas-form-note">
+    <form
+      className={styles.form}
+      onSubmit={onSubmit}
+      onFocusCapture={markStarted}
+      noValidate
+      aria-describedby="rifas-form-note"
+    >
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label htmlFor="rf-name">Nombre</label>
-          <input id="rf-name" name="contactName" autoComplete="name" required aria-invalid={Boolean(errors.contactName)} />
+          <input
+            id="rf-name"
+            name="contactName"
+            autoComplete="name"
+            required
+            aria-invalid={Boolean(errors.contactName)}
+          />
           {errors.contactName ? <span className={styles.error}>{errors.contactName}</span> : null}
         </div>
         <div className={styles.field}>
           <label htmlFor="rf-brand">Empresa o marca</label>
-          <input id="rf-brand" name="brand" autoComplete="organization" required aria-invalid={Boolean(errors.brand)} />
+          <input
+            id="rf-brand"
+            name="brand"
+            autoComplete="organization"
+            required
+            aria-invalid={Boolean(errors.brand)}
+          />
           {errors.brand ? <span className={styles.error}>{errors.brand}</span> : null}
         </div>
       </div>
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label htmlFor="rf-email">Correo electrónico</label>
-          <input id="rf-email" name="contactEmail" type="email" autoComplete="email" required aria-invalid={Boolean(errors.contactEmail)} />
+          <input
+            id="rf-email"
+            name="contactEmail"
+            type="email"
+            autoComplete="email"
+            required
+            aria-invalid={Boolean(errors.contactEmail)}
+          />
           {errors.contactEmail ? <span className={styles.error}>{errors.contactEmail}</span> : null}
         </div>
         <div className={styles.field}>
           <label htmlFor="rf-phone">Teléfono o WhatsApp</label>
-          <input id="rf-phone" name="contactWhatsapp" type="tel" autoComplete="tel" placeholder="+56 9 1234 5678" required aria-invalid={Boolean(errors.contactWhatsapp)} />
-          {errors.contactWhatsapp ? <span className={styles.error}>{errors.contactWhatsapp}</span> : null}
+          <input
+            id="rf-phone"
+            name="contactWhatsapp"
+            type="tel"
+            autoComplete="tel"
+            placeholder="+56 9 1234 5678"
+            required
+            aria-invalid={Boolean(errors.contactWhatsapp)}
+          />
+          {errors.contactWhatsapp ? (
+            <span className={styles.error}>{errors.contactWhatsapp}</span>
+          ) : null}
         </div>
       </div>
 
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label htmlFor="rf-plan">Plan de interés</label>
-          <select id="rf-plan" name="plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
+          <select
+            id="rf-plan"
+            name="plan"
+            value={plan}
+            onChange={(event) => setPlan(event.target.value)}
+          >
             {RAFFLE_TIERS.map((tier) => (
               <option key={tier.id} value={tier.id}>
-                {tier.name} · desde {formatRaffleClp(tier.developmentFrom)} + IVA
+                {PUBLIC_PRICES_VISIBLE
+                  ? `${tier.name} · desde ${formatRaffleClp(tier.developmentFrom)} + IVA`
+                  : tier.name}
               </option>
             ))}
           </select>
@@ -292,7 +340,9 @@ export function RifasQuoteForm({ origin, defaultPlan = "rifa-profesional" }: Pro
                 checked={integrations.includes(item)}
                 onChange={(event) =>
                   setIntegrations((current) =>
-                    event.target.checked ? [...current, item] : current.filter((value) => value !== item),
+                    event.target.checked
+                      ? [...current, item]
+                      : current.filter((value) => value !== item),
                   )
                 }
               />
@@ -336,14 +386,16 @@ export function RifasQuoteForm({ origin, defaultPlan = "rifa-profesional" }: Pro
             <option>No sé</option>
           </select>
         </div>
-        <div className={styles.field}>
-          <label htmlFor="rf-budget">Presupuesto de desarrollo</label>
-          <select id="rf-budget" name="budget" defaultValue={BUDGETS[3].label}>
-            {BUDGETS.map((item) => (
-              <option key={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </div>
+        {PUBLIC_PRICES_VISIBLE ? (
+          <div className={styles.field}>
+            <label htmlFor="rf-budget">Presupuesto de desarrollo</label>
+            <select id="rf-budget" name="budget" defaultValue={BUDGETS[3].label}>
+              {BUDGETS.map((item) => (
+                <option key={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </div>
 
       <div className={styles.field}>
@@ -357,7 +409,12 @@ export function RifasQuoteForm({ origin, defaultPlan = "rifa-profesional" }: Pro
 
       <div className={styles.field}>
         <label htmlFor="rf-notes">Observaciones</label>
-        <textarea id="rf-notes" name="notes" maxLength={1200} placeholder="Cuéntanos tu campaña, plazos o integraciones que necesitas." />
+        <textarea
+          id="rf-notes"
+          name="notes"
+          maxLength={1200}
+          placeholder="Cuéntanos tu campaña, plazos o integraciones que necesitas."
+        />
         <span className={styles.hint}>No incluyas RUT, datos bancarios ni claves.</span>
       </div>
 

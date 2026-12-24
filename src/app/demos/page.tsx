@@ -7,11 +7,18 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { CatalogTaskDemo } from "@/components/demos/catalog-task-demo";
 import { DemosGrid } from "@/components/demos/demos-grid";
 import { PLAN_PRICE_AMOUNTS } from "@/config/pricing";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { buildWebPageJsonLd, createPageMetadata } from "@/lib/seo";
 
 /** Formato visible de precios en demos: "Desde $XXX.XXX CLP + IVA", con montos desde pricing.ts. */
 function demoPrice(planId: keyof typeof PLAN_PRICE_AMOUNTS) {
+  if (!PUBLIC_PRICES_VISIBLE) return "";
   return `Desde $${new Intl.NumberFormat("es-CL").format(PLAN_PRICE_AMOUNTS[planId])} CLP + IVA`;
+}
+
+/** Antepone el precio (si es visible) al resto de la ficha técnica. */
+function withPrice(price: string) {
+  return price ? `${price} · ` : "";
 }
 
 export const metadata: Metadata = createPageMetadata({
@@ -26,7 +33,7 @@ const demoCards = [
     title: "Demo tienda online de ropa",
     description:
       "Tienda online profesional para marcas de ropa: diseño moderno, catálogo, carrito y estructura preparada para pagos online.",
-    tech: `${demoPrice("ecommerce")} · Responsive · Catálogo · Carrito · Pagos online según requerimiento`,
+    tech: `${withPrice(demoPrice("ecommerce"))}Responsive · Catálogo · Carrito · Pagos online según requerimiento`,
     demoHref: "https://iag-lol.github.io/tienda.mck/",
     priceFrom: demoPrice("ecommerce"),
     gallery: [
@@ -73,7 +80,7 @@ const demoCards = [
     title: "Demo plataforma de cursos con videos",
     description:
       "Plataforma web para publicar cursos de cualquier rubro: presentación de programas, lecciones en video y captación de nuevos alumnos.",
-    tech: `${demoPrice("empresa")} · Plataforma de cursos · Lecciones en video · Responsive · Escalable`,
+    tech: `${withPrice(demoPrice("empresa"))}Plataforma de cursos · Lecciones en video · Responsive · Escalable`,
     demoHref: "https://iag-lol.github.io/cursos.mck/",
     priceFrom: demoPrice("empresa"),
     galleryPending: true,
@@ -137,7 +144,10 @@ export default function DemosPage() {
         <Container>
           <p className="text-center text-sm text-slate-600">
             ¿Buscas una plataforma de rifas o sorteos? Recorre la{" "}
-            <Link href="/demo/rifas-sorteos" className="font-semibold text-blue-700 hover:text-blue-800">
+            <Link
+              href="/demo/rifas-sorteos"
+              className="font-semibold text-blue-700 hover:text-blue-800"
+            >
               demostración interactiva de rifas, sorteos y stickers digitales
             </Link>{" "}
             (datos ficticios).

@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
-import {publicSupabaseKey,publicSupabaseUrl} from "./src/lib/supabase/public-config";
+
+type Redirect = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number];
+import {
+  PRICE_PAGE_DESTINATIONS,
+  PRICE_PAGE_SOURCES,
+  PUBLIC_PRICES_VISIBLE,
+  QUOTE_REQUEST_PATH,
+} from "./src/config/price-visibility";
+import { publicSupabaseKey, publicSupabaseUrl } from "./src/lib/supabase/public-config";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
@@ -75,10 +83,28 @@ const privateHtmlRoutes = [
   "/roadmap",
 ];
 
+/**
+ * Con los precios ocultos (src/config/price-visibility.ts) las páginas que giran
+ * en torno a montos llevan a "Solicitar cotización". Son redirecciones temporales
+ * (307): el código de esas páginas no se tocó y, al volver a mostrar los precios,
+ * estas reglas desaparecen solas.
+ */
+const priceRedirects = PUBLIC_PRICES_VISIBLE
+  ? []
+  : [...PRICE_PAGE_SOURCES].map((source) => ({
+      source,
+      destination: QUOTE_REQUEST_PATH,
+      permanent: false,
+    }));
+
 const nextConfig: NextConfig = {
   env: {
-    NEXT_PUBLIC_SUPABASE_URL: publicSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL),
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY),
+    NEXT_PUBLIC_SUPABASE_URL: publicSupabaseUrl(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
+    ),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey(
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY,
+    ),
   },
   poweredByHeader: false,
   agentRules: false,
@@ -109,7 +135,8 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [
+    const rules: Redirect[] = [
+      ...priceRedirects,
       {
         source: "/clientes/admin",
         destination: "/administracion/portal-clientes",
@@ -377,6 +404,14 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
     ];
+    // Con los precios ocultos, ningún redirect antiguo debe terminar en una
+    // página de precios (evita cadenas): todos apuntan a la solicitud de cotización.
+    if (PUBLIC_PRICES_VISIBLE) return rules;
+    return rules.map((rule) =>
+      PRICE_PAGE_DESTINATIONS.has(rule.destination)
+        ? { ...rule, destination: QUOTE_REQUEST_PATH }
+        : rule,
+    );
   },
   async headers() {
     return [

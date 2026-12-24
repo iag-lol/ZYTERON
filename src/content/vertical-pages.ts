@@ -1,3 +1,4 @@
+import { publicContent } from "@/lib/public-prices";
 /**
  * Landings por rubro. Cada entrada debe tener problemas, funcionalidades y
  * escenarios propios del sector: si una vertical solo cambia el nombre del
@@ -42,7 +43,7 @@ export type VerticalPage = {
   finalCtaCopy: string;
 };
 
-export const verticalPages: VerticalPage[] = [
+const RAW_verticalPages: VerticalPage[] = [
   {
     slug: "transporte-logistica",
     path: "/paginas-web/transporte-logistica",
@@ -355,6 +356,9 @@ export const verticalPages: VerticalPage[] = [
       "Cuéntanos cuántos productos manejas y qué especificaciones necesita tu cliente. Te proponemos una estructura de catálogo con solicitud de cotización incorporada.",
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const verticalPages: VerticalPage[] = publicContent(RAW_verticalPages);
+
 
 export function getVerticalPageBySlug(slug: string) {
   return verticalPages.find((page) => page.slug === slug);

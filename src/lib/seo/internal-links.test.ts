@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import nextConfig from "../../../next.config";
 import { mountControlPath } from "../../full-control/lib/mount-path";
+import { isPriceHidingRedirect } from "../../config/price-visibility";
 
 const SRC_DIR = path.join(process.cwd(), "src");
 const APP_DIR = path.join(SRC_DIR, "app");
@@ -99,7 +100,13 @@ function collectInternalLinks(): Map<string, string[]> {
 
 describe("enlaces internos", () => {
   it("no apunta a rutas inexistentes", async () => {
-    const redirects = (await nextConfig.redirects!()) as { source: string; destination: string }[];
+    const redirects = (
+      (await nextConfig.redirects!()) as {
+        source: string;
+        destination: string;
+        permanent?: boolean;
+      }[]
+    ).filter((rule) => !isPriceHidingRedirect(rule));
     const redirectSources = new Set(redirects.map((rule) => rule.source));
     const rotos: string[] = [];
 
@@ -116,11 +123,14 @@ describe("enlaces internos", () => {
   });
 
   it("no enlaza a URLs que redirigen: los enlaces apuntan al destino final", async () => {
-    const redirects = (await nextConfig.redirects!()) as {
-      source: string;
-      destination: string;
-      has?: unknown;
-    }[];
+    const redirects = (
+      (await nextConfig.redirects!()) as {
+        source: string;
+        destination: string;
+        permanent?: boolean;
+        has?: unknown;
+      }[]
+    ).filter((rule) => !isPriceHidingRedirect(rule));
     // Sólo las reglas literales sin condición de host son comparables con un href.
     const literales = new Map(
       redirects

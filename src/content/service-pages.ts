@@ -7,6 +7,7 @@ import { businessServicePages } from "./business-service-pages";
 import { customerAiService } from "./customer-ai-service";
 import { mobileAppService } from "./mobile-app-service";
 
+import { publicContent } from "@/lib/public-prices";
 /** Formatea un monto CLP con separador de miles chileno: 79990 → "$79.990". */
 const clp = (amount: number) => `$${amount.toLocaleString("es-CL")}`;
 
@@ -38,7 +39,7 @@ export type ServicePageData = {
   relatedLinks?: { label: string; href: string }[];
 };
 
-export const servicePages: ServicePageData[] = [
+const RAW_servicePages: ServicePageData[] = [
   ...businessServicePages,
   customerAiService,
   mobileAppService,
@@ -557,6 +558,9 @@ export const servicePages: ServicePageData[] = [
     ],
   },
 ];
+/** Con los precios ocultos (ver config/price-visibility.ts) quita las frases con montos. */
+export const servicePages: ServicePageData[] = publicContent(RAW_servicePages);
+
 
 export function getServicePageBySlug(slug: string) {
   return servicePages.find((service) => service.slug === slug);

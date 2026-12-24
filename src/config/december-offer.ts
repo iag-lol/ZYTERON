@@ -1,5 +1,6 @@
 import { PLAN_PRICE_AMOUNTS, clp } from "./pricing";
 import { siteConfig } from "./site";
+import { PUBLIC_PRICES_VISIBLE } from "./price-visibility";
 
 /**
  * OFERTA DE DICIEMBRE 2026 · Landing Page + dominio por 1 año
@@ -152,7 +153,7 @@ export function buildOfferLeadMessage(input: {
   action: "pagar" | "whatsapp";
 }): string {
   return [
-    `${DECEMBER_OFFER_SERVICE_LABEL} — ${DECEMBER_OFFER_PRICE_LABEL} (normal ${DECEMBER_OFFER_REGULAR_LABEL}).`,
+    `${DECEMBER_OFFER_SERVICE_LABEL} — ${DECEMBER_OFFER_PRICE_LABEL}${PUBLIC_PRICES_VISIBLE ? ` (normal ${DECEMBER_OFFER_REGULAR_LABEL})` : ""}.`,
     `Acción del cliente: ${input.action === "pagar" ? "inició el pago en línea" : "pidió información por WhatsApp"}.`,
     `Teléfono: ${input.contactPhone}.`,
     `WhatsApp: ${input.whatsapp}${input.whatsappSameAsPhone ? " (mismo número)" : " (número distinto)"}.`,

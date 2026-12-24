@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { FLEET_PLANS, FLEET_SOFTWARE_OFFER, clp, type FleetPlan } from "@/config/pricing";
 
 function fleetCtaHref(plan: FleetPlan) {
@@ -14,13 +15,17 @@ export function FleetSoftwareOffer() {
           Inversión en tu plataforma
         </p>
         <h3 className="mt-4 text-2xl font-semibold">Desarrollo del software</h3>
-        <p className="mt-5 font-semibold tracking-tight">
-          <span className="mb-1 block text-sm font-normal text-slate-200">Desde</span>
-          <span className="text-3xl sm:text-4xl">{clp(FLEET_SOFTWARE_OFFER.amount)}</span>
-          <span className="ml-2 text-base"> + IVA</span>
-        </p>
+        {PUBLIC_PRICES_VISIBLE ? (
+          <p className="mt-5 font-semibold tracking-tight">
+            <span className="mb-1 block text-sm font-normal text-slate-200">Desde</span>
+            <span className="text-3xl sm:text-4xl">{clp(FLEET_SOFTWARE_OFFER.amount)}</span>
+            <span className="ml-2 text-base"> + IVA</span>
+          </p>
+        ) : null}
         <p className="mt-4 max-w-lg text-sm leading-7 text-slate-200">
-          {FLEET_SOFTWARE_OFFER.scope}
+          {PUBLIC_PRICES_VISIBLE
+            ? FLEET_SOFTWARE_OFFER.scope
+            : "El alcance, los módulos y las integraciones se definen en una propuesta a medida."}
         </p>
         <p className="mt-4 border-t border-white/20 pt-4 text-sm leading-6 text-slate-200">
           El desarrollo se contrata de forma independiente del equipamiento y los servicios de

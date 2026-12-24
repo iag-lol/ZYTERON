@@ -1,5 +1,6 @@
 "use client";
 
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { usePathname } from "next/navigation";
@@ -314,7 +315,7 @@ export function DecemberOffer() {
       {!open && (
         <button
           type="button"
-          className={`dec-pill${hasBeenOpened ? " dec-pill-return" : ""}`}
+          className={`dec-pill${hasBeenOpened ? "dec-pill-return" : ""}`}
           onClick={() => openOffer("pill")}
           aria-label={`Oferta de diciembre: ${DECEMBER_OFFER_NAME} por ${DECEMBER_OFFER_PRICE_LABEL}. Termina en ${clock}. Ver oferta.`}
         >
@@ -354,7 +355,11 @@ export function DecemberOffer() {
             <section className="dec-offer" aria-label="Detalle de la oferta">
               <div className="dec-topline">
                 <p className="dec-eyebrow">Solo en diciembre</p>
-                <p className="dec-timer" role="timer" aria-label={`La oferta termina el 31 de diciembre, en ${clock}`}>
+                <p
+                  className="dec-timer"
+                  role="timer"
+                  aria-label={`La oferta termina el 31 de diciembre, en ${clock}`}
+                >
                   Quedan <b aria-hidden="true">{clock}</b>
                 </p>
               </div>
@@ -369,10 +374,12 @@ export function DecemberOffer() {
               <div className="dec-price" aria-label={`Precio ${DECEMBER_OFFER_PRICE_LABEL}`}>
                 <strong>{clp(DECEMBER_OFFER_AMOUNT)}</strong>
                 <span className="dec-price-iva">+ IVA</span>
-                <span className="dec-price-compare">
-                  <s>{clp(DECEMBER_OFFER_REGULAR_AMOUNT)}</s>
-                  <b>Ahorras {clp(DECEMBER_OFFER_SAVINGS)}</b>
-                </span>
+                {PUBLIC_PRICES_VISIBLE ? (
+                  <span className="dec-price-compare">
+                    <s>{clp(DECEMBER_OFFER_REGULAR_AMOUNT)}</s>
+                    <b>Ahorras {clp(DECEMBER_OFFER_SAVINGS)}</b>
+                  </span>
+                ) : null}
               </div>
 
               <div className="dec-includes">
@@ -487,7 +494,11 @@ export function DecemberOffer() {
 
                 <fieldset className="dec-field dec-wsp" disabled={busy}>
                   <legend>¿Ese número es tu WhatsApp?</legend>
-                  <div className="dec-segment" role="radiogroup" aria-label="¿Ese número es tu WhatsApp?">
+                  <div
+                    className="dec-segment"
+                    role="radiogroup"
+                    aria-label="¿Ese número es tu WhatsApp?"
+                  >
                     <label>
                       <input
                         type="radio"
@@ -600,7 +611,13 @@ export function DecemberOffer() {
               <div className="dec-trap" aria-hidden="true">
                 <label>
                   No completar
-                  <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    defaultValue=""
+                  />
                 </label>
               </div>
 
@@ -639,12 +656,14 @@ export function DecemberOffer() {
               <button type="submit" className="dec-pay" disabled={busy}>
                 {status === "working" && (
                   <>
-                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Preparando tu pago…
+                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Preparando tu
+                    pago…
                   </>
                 )}
                 {status === "redirecting" && (
                   <>
-                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Llevándote al pago…
+                    <Loader2 size={18} className="dec-spin" aria-hidden="true" /> Llevándote al
+                    pago…
                   </>
                 )}
                 {status === "idle" && (

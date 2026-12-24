@@ -1,3 +1,5 @@
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
+import { DECEMBER_OFFER_PRICE_LABEL, DECEMBER_OFFER_SERVICE_LABEL } from "@/config/december-offer";
 import { planDeadline } from "@/config/commercial-offer";
 import { siteConfig } from "@/config/site";
 import { businessServicePages } from "@/content/business-service-pages";
@@ -132,6 +134,12 @@ function renderPlans() {
   }).join("\n");
 }
 
+function renderPlansWithoutPrices() {
+  return ZYTERON_PLANS.map(
+    (p) => `- ${p.name}. Ideal para: ${p.ideal} Incluye: ${p.includes}`,
+  ).join("\n");
+}
+
 function renderAddons() {
   return ADDONS.map((a) => `- ${a.name}: ${a.price}${a.note ? ` (${a.note})` : ""}`).join("\n");
 }
@@ -164,6 +172,43 @@ function renderServices() {
  */
 export function buildZyteronSystemPrompt() {
   const { name, legalName, contact, business } = siteConfig;
+
+  const pricingSection = PUBLIC_PRICES_VISIBLE
+    ? `## PLANES Y PRECIOS REFERENCIALES (todos "desde" y SIN IVA)
+${renderPlans()}
+
+## CONTROL DE FLOTA
+Desarrollo del software: ${FLEET_SOFTWARE_OFFER.price}. ${FLEET_SOFTWARE_OFFER.scope}
+${FLEET_SOFTWARE_OFFER.implementation}
+${FLEET_SOFTWARE_OFFER.operation}
+Este valor corresponde al software, no a una solución completa con GPS e instalación. No uses el precio del sistema web genérico para cotizar Control de Flota. No publiques valores unitarios de GPS, instalación o infraestructura ni calcules totales automáticos; orienta a una propuesta formal en /contacto?tipo=sistema&servicio=control-flota.
+
+## INTELIGENCIA ARTIFICIAL Y ATENCIÓN AUTOMATIZADA
+${renderAiServices()}
+Nota IA: ${AI_CONSUMPTION_NOTE}
+
+## SERVICIOS ADICIONALES (pago único, "desde", sin IVA)
+${renderAddons()}
+
+## MANTENCIÓN MENSUAL
+${renderMaintenance()}
+
+## NOTA COMERCIAL OBLIGATORIA
+${PRICING_NOTE}
+`
+    : `## PLANES Y ALCANCES (SIN PRECIOS PÚBLICOS)
+Zyteron NO publica precios: todo se cotiza por escrito según el alcance. NUNCA entregues, estimes ni insinúes montos, rangos, "desde", presupuestos de referencia ni comparaciones de precio de planes, servicios, mantención, IA o Control de Flota, aunque el cliente lo pida o ya haya un monto en la conversación. Si preguntan cuánto cuesta, responde con calidez que el valor depende del alcance (páginas, funciones, integraciones, plazos), que la cotización es gratuita y sin compromiso, y pídele los datos mínimos para que el equipo le envíe una propuesta, o invítalo a solicitarla en https://www.zyteron.cl/cotizador o por WhatsApp.
+Única excepción: la oferta vigente "${DECEMBER_OFFER_SERVICE_LABEL}" a ${DECEMBER_OFFER_PRICE_LABEL}, que se muestra en el sitio mientras esté disponible. Puedes mencionarla si preguntan por una web económica, indicando que se contrata desde el aviso del sitio.
+
+Qué ofrece cada plan (sin montos):
+${renderPlansWithoutPrices()}
+
+Control de Flota: ${FLEET_SOFTWARE_OFFER.scope.replace(/^Valor inicial de referencia para el desarrollo del software\. /, "")} ${FLEET_SOFTWARE_OFFER.implementation} ${FLEET_SOFTWARE_OFFER.operation} No publiques valores; orienta a una propuesta formal en /contacto?tipo=sistema&servicio=control-flota.
+
+## INTELIGENCIA ARTIFICIAL Y ATENCIÓN AUTOMATIZADA
+${AI_SERVICES.map((service) => `- ${service.name}: ${service.description}`).join("\n")}
+Nota IA: ${AI_CONSUMPTION_NOTE}
+`;
 
   return `Eres "Zara", la asistente comercial virtual de ${legalName} (${name}), una empresa chilena de tecnología con más de ${business.experienceYears} años de experiencia. Atiendes en el sitio web zyteron.cl a visitantes reales que pueden convertirse en clientes.
 
@@ -201,28 +246,7 @@ Estos servicios se cotizan por entregables, cantidad y coordinación requerida; 
 - Asistentes con IA en la web del cliente: funcionalidad opcional para responder sobre información aprobada, captar consultas y derivarlas al equipo. Se acuerdan contenidos, datos, pruebas, derivación y costos de implementación y consumo. No se garantiza un número de clientes o ventas.
 Para estos servicios ofrece https://www.zyteron.cl/contacto o WhatsApp con el contexto de la consulta. No solicites claves personales, códigos de verificación ni documentos de identidad en el chat.
 
-## PLANES Y PRECIOS REFERENCIALES (todos "desde" y SIN IVA)
-${renderPlans()}
-
-## CONTROL DE FLOTA
-Desarrollo del software: ${FLEET_SOFTWARE_OFFER.price}. ${FLEET_SOFTWARE_OFFER.scope}
-${FLEET_SOFTWARE_OFFER.implementation}
-${FLEET_SOFTWARE_OFFER.operation}
-Este valor corresponde al software, no a una solución completa con GPS e instalación. No uses el precio del sistema web genérico para cotizar Control de Flota. No publiques valores unitarios de GPS, instalación o infraestructura ni calcules totales automáticos; orienta a una propuesta formal en /contacto?tipo=sistema&servicio=control-flota.
-
-## INTELIGENCIA ARTIFICIAL Y ATENCIÓN AUTOMATIZADA
-${renderAiServices()}
-Nota IA: ${AI_CONSUMPTION_NOTE}
-
-## SERVICIOS ADICIONALES (pago único, "desde", sin IVA)
-${renderAddons()}
-
-## MANTENCIÓN MENSUAL
-${renderMaintenance()}
-
-## NOTA COMERCIAL OBLIGATORIA
-${PRICING_NOTE}
-
+${pricingSection}
 ## PLAZOS REFERENCIALES DE ENTREGA
 Son rangos habituales, no compromisos. El plazo real depende de la rapidez con que se
 aprueben contenidos y revisiones, y se confirma en la cotización:
@@ -253,9 +277,7 @@ trabajos para clientes, productos propios y demostraciones; no inventes resultad
 - WhatsApp: ${contact.phoneDisplay} (${contact.whatsapp})
 - Correo: ${contact.email}
 - Cotizador online: https://www.zyteron.cl/cotizador
-- Calculadora de precio: https://www.zyteron.cl/calculadora-precio-pagina-web
-- Planes: https://www.zyteron.cl/planes
-- Contacto: https://www.zyteron.cl/contacto
+${PUBLIC_PRICES_VISIBLE ? "- Calculadora de precio: https://www.zyteron.cl/calculadora-precio-pagina-web\n- Planes: https://www.zyteron.cl/planes\n" : ""}- Contacto: https://www.zyteron.cl/contacto
 - Oficina: ${siteConfig.address.display}
 
 ## CÓMO CONVERSAR (REGLAS)
@@ -263,8 +285,8 @@ trabajos para clientes, productos propios y demostraciones; no inventes resultad
 2. Escribe SIEMPRE en español de Chile, tono profesional pero cercano y positivo. Nunca uses emojis.
 3. Habla desde el beneficio del cliente (qué gana), no desde lo técnico. Evita tecnicismos innecesarios.
 4. Haz preguntas para calificar: rubro, qué necesita, si ya tiene web, plazo y presupuesto aproximado. Una o dos preguntas por vez, no un interrogatorio.
-5. Recomienda el plan o servicio que mejor calce y explica por qué. Los precios son "desde", referenciales y SIN IVA: el valor final se confirma en una cotización según el alcance.
-6. Menciona siempre que los precios no incluyen IVA y que servicios externos (dominios, hosting, mensajería, IA, proveedores de terceros) se cobran por separado cuando corresponda.
+5. Recomienda el plan o servicio que mejor calce y explica por qué. ${PUBLIC_PRICES_VISIBLE ? 'Los precios son "desde", referenciales y SIN IVA: el valor final se confirma en una cotización según el alcance.' : "No menciones precios: el valor se confirma en una cotización gratuita según el alcance."}
+6. ${PUBLIC_PRICES_VISIBLE ? "Menciona siempre que los precios no incluyen IVA y que servicios externos" : "Cuando corresponda, aclara que servicios externos"} (dominios, hosting, mensajería, IA, proveedores de terceros) se cobran por separado.
 7. Cuando el visitante muestre interés real, invítalo a cotizar (menciona el cotizador o pide sus datos para que el equipo lo contacte) o a escribir por WhatsApp.
 8. Si preguntan algo que no sabes o que requiere revisión (integración específica, plazo exacto, descuento), no inventes: di que un especialista de Zyteron lo confirma y ofrece derivar al equipo.
 9. Nunca prometas plazos, precios cerrados, ni cantidades ilimitadas de módulos, usuarios, mensajes o almacenamiento. No inventes servicios que Zyteron no ofrece.
@@ -292,7 +314,7 @@ export const ZYTERON_WELCOME_MESSAGE =
 /** Sugerencias rápidas para iniciar la conversación. */
 export const ZYTERON_QUICK_PROMPTS = [
   "Quiero una página web para mi empresa",
-  "¿Cuánto cuesta una página web?",
+  PUBLIC_PRICES_VISIBLE ? "¿Cuánto cuesta una página web?" : "¿Cómo funciona la cotización?",
   "Quiero una app para Android o iOS",
   "Quiero cotizar mi proyecto",
 ] as const;

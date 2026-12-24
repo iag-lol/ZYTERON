@@ -1,3 +1,4 @@
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import { siteConfig } from "@/config/site";
 import { priorityServicePages } from "@/content/priority-service-pages";
 import { servicePages } from "@/content/service-pages";
@@ -31,11 +32,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", priority: 1, changeFrequency: "weekly" as const },
     { path: "/servicios", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/integraciones", priority: 0.8, changeFrequency: "monthly" as const },
-    { path: "/planes", priority: 0.8, changeFrequency: "monthly" as const },
+    ...(PUBLIC_PRICES_VISIBLE
+      ? [{ path: "/planes", priority: 0.8, changeFrequency: "monthly" as const }]
+      : []),
     { path: "/contacto", priority: 0.8, changeFrequency: "monthly" as const },
-    { path: "/cotizador/manual", priority: 0.9, changeFrequency: "monthly" as const },
+    ...(PUBLIC_PRICES_VISIBLE
+      ? [{ path: "/cotizador/manual", priority: 0.9, changeFrequency: "monthly" as const }]
+      : []),
     { path: "/cotizador", priority: 0.9, changeFrequency: "monthly" as const },
-    { path: "/calculadora-precio-pagina-web", priority: 0.9, changeFrequency: "monthly" as const },
+    ...(PUBLIC_PRICES_VISIBLE
+      ? [
+          {
+            path: "/calculadora-precio-pagina-web",
+            priority: 0.9,
+            changeFrequency: "monthly" as const,
+          },
+        ]
+      : []),
     { path: "/demos", priority: 0.5, changeFrequency: "monthly" as const },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "/casos-exito", priority: 0.8, changeFrequency: "monthly" as const },

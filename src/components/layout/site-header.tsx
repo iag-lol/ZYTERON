@@ -9,6 +9,7 @@ import { Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
 import { Container } from "./container";
 import { solutionFamilies } from "@/content/solutions";
 import { PortalAccessLink } from "./portal-access-link";
+import { PUBLIC_PRICES_VISIBLE, QUOTE_REQUEST_PATH } from "@/config/price-visibility";
 
 const servicePaths: Record<string, string> = {
   "sitios-web": "/desarrollo-web",
@@ -17,11 +18,17 @@ const servicePaths: Record<string, string> = {
   automatizacion: "/automatizacion",
 };
 
+// Con los precios ocultos (config/price-visibility.ts) "Precios" y "Calcular precio"
+// se reemplazan por "Cotizar"; los enlaces originales siguen aquí para volver a mostrarlos.
 const navigation = [
   { href: "/casos-exito", label: "Proyectos" },
   { href: "/integraciones", label: "Integraciones" },
-  { href: "/planes", label: "Precios" },
-  { href: "/calculadora-precio-pagina-web", label: "Calcular precio" },
+  ...(PUBLIC_PRICES_VISIBLE
+    ? [
+        { href: "/planes", label: "Precios" },
+        { href: "/calculadora-precio-pagina-web", label: "Calcular precio" },
+      ]
+    : [{ href: QUOTE_REQUEST_PATH, label: "Cotizar" }]),
   { href: "/quienes-somos", label: "Empresa" },
   { href: "/contacto", label: "Contacto" },
 ];

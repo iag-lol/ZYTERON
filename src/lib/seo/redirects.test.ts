@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import nextConfig from "../../../next.config";
+import { PUBLIC_PRICES_VISIBLE, isPriceHidingRedirect } from "../../config/price-visibility";
 
 type RedirectRule = {
   source: string;
@@ -17,7 +18,9 @@ const APP_DIR = path.join(process.cwd(), "src", "app");
 async function loadRedirects(): Promise<RedirectRule[]> {
   const redirects = nextConfig.redirects;
   assert.ok(typeof redirects === "function", "next.config debe exponer redirects()");
-  return (await redirects()) as RedirectRule[];
+  // Las redirecciones temporales que ocultan los precios dependen del interruptor
+  // y tienen su propio test; aquí se valida la tabla SEO permanente.
+  return ((await redirects()) as RedirectRule[]).filter((rule) => !isPriceHidingRedirect(rule));
 }
 
 /**
@@ -172,7 +175,10 @@ describe("redirecciones · consolidaciones de artículos 404", () => {
     const map = new Map(redirects.map((r) => [r.source, r.destination]));
 
     const esperados: Record<string, string> = {
-      "/blog/cuanto-cuesta-una-pagina-web-en-chile": "/planes",
+      // Con los precios ocultos, /planes no es destino válido: va a la cotización.
+      "/blog/cuanto-cuesta-una-pagina-web-en-chile": PUBLIC_PRICES_VISIBLE
+        ? "/planes"
+        : "/cotizador",
       "/blog/como-elegir-agencia-diseno-web-chile":
         "/recursos/como-elegir-empresa-desarrollo-web-chile",
       "/blog/elegir-wordpress-nextjs-saas-web-empresa-chile":

@@ -1,3 +1,4 @@
+import { PUBLIC_PRICES_VISIBLE } from "@/config/price-visibility";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
@@ -24,7 +25,7 @@ const siteSections = [
       ["Casos de éxito", "/casos-exito"],
       ["Contacto", "/contacto"],
       ["Preguntas frecuentes", "/faq"],
-      ["Planes y precios", "/planes"],
+      ...(PUBLIC_PRICES_VISIBLE ? ([["Planes y precios", "/planes"]] as const) : []),
       ["Cotizador", "/cotizador"],
     ],
   },
@@ -38,10 +39,15 @@ const siteSections = [
       ["Páginas web para pymes", "/paginas-web-para-pymes"],
       ["Tiendas online", "/tiendas-online"],
       ["Desarrollo web para rifas, sorteos y stickers digitales", "/desarrollo-web-rifas-sorteos"],
-      ...RIFAS_SUBPAGES.map(({ breadcrumbLabel, path }) => [`Rifas y sorteos: ${breadcrumbLabel.toLowerCase()}`, path] as const),
+      ...RIFAS_SUBPAGES.map(
+        ({ breadcrumbLabel, path }) =>
+          [`Rifas y sorteos: ${breadcrumbLabel.toLowerCase()}`, path] as const,
+      ),
       ["Catálogos digitales", "/catalogos-digitales"],
       ["Landing pages para empresas", "/servicios/landing-pages-para-empresas"],
-      ["Calculadora de precio web", "/calculadora-precio-pagina-web"],
+      ...(PUBLIC_PRICES_VISIBLE
+        ? ([["Calculadora de precio web", "/calculadora-precio-pagina-web"]] as const)
+        : []),
       ["Cotizador web con PDF", "/cotizador-web-pdf"],
       ...verticalPages.map(
         ({ navLabel, path }) => [`Páginas web para ${navLabel.toLowerCase()}`, path] as const,
