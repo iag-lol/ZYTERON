@@ -35,7 +35,7 @@ export const DECEMBER_OFFER_ENDS_AT = "2027-01-01T00:00:00-03:00";
 export const DECEMBER_OFFER_NAME = "Landing Page + dominio por 1 año";
 export const DECEMBER_OFFER_SERVICE_LABEL = "Oferta Diciembre 2026: Landing Page + dominio por 1 año";
 export const DECEMBER_OFFER_SOURCE = "oferta-diciembre-2026";
-export const DECEMBER_OFFER_DELIVERY = "5 a 10 días hábiles";
+export const DECEMBER_OFFER_DELIVERY = "menos de 24 horas";
 
 export const DECEMBER_OFFER_PRICE_LABEL = `${clp(DECEMBER_OFFER_AMOUNT)} + IVA`;
 export const DECEMBER_OFFER_REGULAR_LABEL = `${clp(DECEMBER_OFFER_REGULAR_AMOUNT)} + IVA`;
