@@ -52,6 +52,30 @@ export function configuredRequestOrigins(env: Environment = process.env) {
   return candidates.map(normalizeOrigin).filter((origin): origin is string => Boolean(origin));
 }
 
+/**
+ * ¿El Origin del navegador es el mismo host al que se hizo la petición?
+ *
+ * `new URL(req.url).origin` no sirve para esto detrás de un proxy (Render) ni al
+ * abrir el sitio por 127.0.0.1 o la IP de la red local: allí Next reporta otro
+ * host que el que escribió la persona. El navegador sí envía el Origin real y el
+ * proxy conserva el Host original, así que se comparan ambos. Un sitio ajeno no
+ * puede hacer coincidir su Origin con el Host de Zyteron.
+ */
+export function originMatchesRequestHost(input: {
+  origin?: string | null;
+  host?: string | null;
+  forwardedHost?: string | null;
+}) {
+  const origin = normalizeOrigin(input.origin);
+  if (!origin) return false;
+  const originHost = new URL(origin).host;
+  // x-forwarded-host puede traer varios valores separados por coma: vale el primero.
+  const hosts = [input.forwardedHost?.split(",")[0], input.host]
+    .map((value) => String(value || "").trim().toLowerCase())
+    .filter(Boolean);
+  return hosts.includes(originHost);
+}
+
 export function isAllowedMutationOrigin(input: {
   requestOrigin: string;
   origin?: string | null;

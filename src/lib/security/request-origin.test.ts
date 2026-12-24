@@ -5,6 +5,7 @@ import {
   isAllowedMutationOrigin,
   isFlowExternalRoute,
   isUnsafeHttpMethod,
+  originMatchesRequestHost,
 } from "./request-origin";
 
 describe("request origin security", () => {
@@ -125,5 +126,30 @@ describe("receivable Flow routes", () => {
     assert.equal(isFlowExternalRoute("/api/portal/payments/invoices/flow/confirmation"), true);
     assert.equal(isFlowExternalRoute("/api/portal/payments/invoices/flow/return"), true);
     assert.equal(isFlowExternalRoute("/api/portal/payments/receivables/bill/flow"), false);
+  });
+});
+
+describe("origin matches the host the browser actually used", () => {
+  it("accepts localhost, 127.0.0.1, LAN addresses and proxied hosts", () => {
+    for (const [origin, host, forwardedHost] of [
+      ["http://127.0.0.1:3111", "127.0.0.1:3111", null],
+      ["http://192.168.10.31:3111", "192.168.10.31:3111", null],
+      ["https://zyteron.cl", "internal:10000", "zyteron.cl"],
+      ["https://www.zyteron.cl", "internal:10000", "www.zyteron.cl, proxy.internal"],
+    ] as const)
+      assert.equal(originMatchesRequestHost({ origin, host, forwardedHost }), true, origin);
+  });
+
+  it("rejects other sites, missing or malformed origins", () => {
+    for (const origin of ["https://evil.example", "null", "", null, "javascript:alert(1)"])
+      assert.equal(
+        originMatchesRequestHost({ origin, host: "www.zyteron.cl", forwardedHost: "www.zyteron.cl" }),
+        false,
+        String(origin),
+      );
+    assert.equal(
+      originMatchesRequestHost({ origin: "https://www.zyteron.cl", host: "evil.example" }),
+      false,
+    );
   });
 });
